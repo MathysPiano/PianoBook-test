@@ -117,7 +117,6 @@ export default {
 
       try {
         await env.PIANOBOOK_SHARES.put(id, JSON.stringify(stored), {
-          expiration: Math.floor(expiresAt / 1000),
           httpMetadata: { contentType: "application/json; charset=utf-8" }
         });
         // Increment after successful R2 write. KV is not transactional, so the
