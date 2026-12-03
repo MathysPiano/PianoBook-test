@@ -61,6 +61,8 @@ Saint oh éternel 💙"></textarea>
   <section id="aiResults" class="ai-hidden">
    <h3 id="aiResultTitle">Chants détectés</h3>
    <div class="ai-status">Ouvre chaque chant pour vérifier ou corriger les informations avant l’ajout.</div>
+   <input class="search" id="aiSearch" type="search" placeholder="🔎 Rechercher un chant détecté…" autocomplete="off" style="margin-top:12px">
+   <div id="aiSearchCount" class="ai-status" aria-live="polite"></div>
    <div id="aiSongList" class="ai-list"></div>
    <button class="primary" type="button" id="aiAddAll" style="width:100%;margin-top:16px">Tout ajouter à ma bibliothèque</button>
   </section>
@@ -440,6 +442,18 @@ function aiShowDraftPrompt(){
   if(resume){$("aiText").value=saved.text||"";aiDraft=Array.isArray(saved.songs)?saved.songs:[];if(aiDraft.length)aiRenderResults();$("aiStatus").textContent="Ton brouillon a été retrouvé."}
  }
 }
+function aiFilterResults(){
+ const query=($("aiSearch")?.value||"").trim().toLocaleLowerCase("fr");
+ let visible=0;
+ $("aiSongList").querySelectorAll(".ai-song").forEach((card,index)=>{
+  const song=aiDraft[index];
+  const haystack=[song.title,statusInfo[song.status]?.label,...song.parts,song.chords,song.notes].join(" ").toLocaleLowerCase("fr");
+  const match=!query||haystack.includes(query);
+  card.hidden=!match;
+  if(match)visible++;
+ });
+ $("aiSearchCount").textContent=query?visible+" chant(s) correspondant(s) sur "+aiDraft.length:"";
+}
 function aiRenderResults(){
  $("aiResults").classList.remove("ai-hidden");
  $("aiResultTitle").textContent=aiDraft.length+" chant(s) détecté(s)";
@@ -451,8 +465,11 @@ function aiRenderResults(){
  <label>Notes personnelles</label><textarea data-ai-field="notes" data-ai-index="${i}">${esc(song.notes)}</textarea>
  </details>`).join("");
  $("aiSongList").querySelectorAll("[data-ai-field]").forEach(el=>el.addEventListener("input",()=>{aiDraft[Number(el.dataset.aiIndex)][el.dataset.aiField]=el.value;aiSaveDraft()}));
- $("aiSongList").querySelectorAll("[data-ai-part]").forEach(el=>el.addEventListener("change",()=>{const song=aiDraft[Number(el.dataset.aiIndex)],p=el.dataset.aiPart;song.parts=el.checked?[...new Set([...song.parts,p])]:song.parts.filter(x=>x!==p);aiSaveDraft()}));
+ $("aiSongList").querySelectorAll("[data-ai-part]").forEach(el=>el.addEventListener("change",()=>{const song=aiDraft[Number(el.dataset.aiIndex)],p=el.dataset.aiPart;song.parts=el.checked?[...new Set([...song.parts,p])]:song.parts.filter(x=>x!==p);aiSaveDraft();aiFilterResults()}));
+ $("aiSongList").querySelectorAll("[data-ai-field]").forEach(el=>el.addEventListener("input",aiFilterResults));
+ aiFilterResults();
 }
+$("aiSearch").addEventListener("input",aiFilterResults);
 $("aiAnalyze").onclick=()=>{
  const parsed=aiParseText($("aiText").value);
  if(!parsed.length){$("aiStatus").textContent="Je n’ai pas repéré de titre. Mets un chant par ligne, puis réessaie.";return}
