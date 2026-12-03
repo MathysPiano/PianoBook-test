@@ -27,10 +27,49 @@ label{display:block;color:var(--muted);font-size:13px;margin:14px 0 6px}input,te
 .actions{display:flex;gap:8px;margin-top:20px}.primary,.secondary,.danger{border:0;border-radius:12px;padding:12px 15px;font-weight:650}.primary{background:var(--accent);color:#171321;flex:1}.secondary{background:var(--panel2);color:var(--text)}.danger{background:#49272d;color:#ffc4ca}
 .empty{text-align:center;color:var(--muted);padding:35px 10px}
 .smallnote{color:var(--muted);font-size:12px;line-height:1.45;margin-top:18px}
+
+/* Piano intégré */
+.topnav{display:flex;gap:8px;margin-top:14px}
+.topnav button{flex:1;border:1px solid var(--line);border-radius:12px;padding:10px;background:var(--panel);color:var(--text);font-weight:650}
+.topnav button.active{background:#3a3155;border-color:#8870c7}
+#pianoView{max-width:900px;margin:auto;padding:18px 12px 40px}
+.piano-panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:14px;margin-bottom:14px}
+.piano-controls{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.piano-controls select,.piano-controls button{width:auto;min-width:0;padding:10px 12px}
+.piano-controls label{margin:0;display:flex;align-items:center;gap:8px}
+.piano-controls input[type=range]{width:115px;padding:0}
+.piano-scroll{overflow-x:auto;overflow-y:hidden;padding:8px 2px 14px;touch-action:pan-x;overscroll-behavior-x:contain}
+.piano-keys{height:220px;position:relative;display:flex;user-select:none;-webkit-user-select:none;min-width:max-content}
+.piano-white{height:220px;flex:0 0 auto;background:linear-gradient(180deg,#fff 0%,#e9e9ee 100%);border:1px solid #aaa;border-radius:0 0 7px 7px;position:relative;z-index:1;display:flex;align-items:flex-end;justify-content:center;padding-bottom:9px;color:#333;font-size:11px;touch-action:none}
+.piano-white.active{background:linear-gradient(180deg,#d9ccff,#a990ef)}
+.piano-black{position:absolute;top:0;height:137px;background:linear-gradient(90deg,#444,#09090d 35%,#25252c);border:1px solid #050507;border-radius:0 0 6px 6px;z-index:2;box-shadow:0 4px 5px #0007;color:#eee;font-size:9px;display:flex;align-items:flex-end;justify-content:center;padding-bottom:7px;touch-action:none}
+.piano-black.active{background:linear-gradient(180deg,#9b83dc,#55418c)}
+.piano-hint{color:var(--muted);font-size:12px;line-height:1.5;margin:10px 2px 0}
+.piano-chord{color:#d5c8ff;font-size:13px;min-height:20px;margin-top:10px}
+@media(max-width:420px){.piano-keys,.piano-white{height:195px}.piano-black{height:120px}}
 </style></head>
 <body>
-<header><h1>🎹 PianoBook</h1><div class="sub">Ta bibliothèque de chants au piano</div></header>
-<main>
+<header><h1>🎹 PianoBook</h1><div class="sub">Ta bibliothèque de chants au piano</div><nav class="topnav"><button type="button" id="catalogueTab" class="active">📚 Bibliothèque</button><button type="button" id="pianoTab">🎹 Piano</button></nav></header>
+<section id="pianoView" hidden>
+ <div class="piano-panel">
+  <h2 style="margin:2px 0 6px">Mon piano</h2>
+  <div class="piano-hint" style="margin-top:0">Joue directement avec tes doigts. Tu peux maintenir plusieurs touches en même temps.</div>
+  <div class="piano-controls" style="margin-top:14px">
+   <label>Mode <select id="pianoMode"><option value="basic">Basique</option><option value="sustain">Sustain</option><option value="chord">Accords</option></select></label>
+   <label>Octaves <select id="pianoOctaves"><option value="1">1</option><option value="2" selected>2</option><option value="3">3</option></select></label>
+   <label>Taille <input id="pianoSize" type="range" min="34" max="68" value="48"></label>
+  </div>
+  <div class="piano-controls" style="margin-top:10px">
+   <button type="button" class="secondary" id="octaveDown">− Octave</button>
+   <span id="pianoRange" class="smallnote" style="margin:0">Do3 – Do5</span>
+   <button type="button" class="secondary" id="octaveUp">+ Octave</button>
+  </div>
+  <div class="piano-scroll" id="pianoScroll"><div class="piano-keys" id="pianoKeys"></div></div>
+  <div class="piano-chord" id="pianoFeedback" aria-live="polite">Prêt à jouer.</div>
+  <div class="piano-hint">Astuce : fais défiler le clavier horizontalement si toutes les touches ne tiennent pas à l’écran. Le son démarre au premier toucher.</div>
+ </div>
+</section>
+<main id="catalogueView">
  <div class="stats" id="stats"></div>
  <input class="search" id="search" placeholder="🔎 Rechercher un chant…" autocomplete="off">
  <div class="filters" id="filters"></div>
@@ -341,6 +380,108 @@ $("importFile").onchange=async e=>{
     e.target.value="";
   }
 };
+
+/* Piano virtuel PianoBook */
+let pianoStart=48,pianoAudio=null,pianoVoices=new Map(),pianoPointers=new Map();
+const pianoNames=["Do","Do♯","Ré","Ré♯","Mi","Fa","Fa♯","Sol","Sol♯","La","La♯","Si"];
+const pianoWhiteOffsets=[0,2,4,5,7,9,11];
+function pianoFrequency(midi){return 440*Math.pow(2,(midi-69)/12)}
+function pianoNoteName(midi){return pianoNames[midi%12]+(Math.floor(midi/12)-1)}
+function pianoEnsureAudio(){
+ const AC=window.AudioContext||window.webkitAudioContext;
+ if(!AC)throw new Error("Le son n'est pas pris en charge par ce navigateur.");
+ if(!pianoAudio)pianoAudio=new AC();
+ if(pianoAudio.state==="suspended")pianoAudio.resume();
+}
+function pianoPlayOne(midi,voiceId){
+ pianoEnsureAudio();
+ const now=pianoAudio.currentTime,osc=pianoAudio.createOscillator(),gain=pianoAudio.createGain();
+ const mode=$("pianoMode").value;
+ osc.type="triangle";osc.frequency.value=pianoFrequency(midi);
+ gain.gain.setValueAtTime(0.0001,now);
+ gain.gain.exponentialRampToValueAtTime(0.22,now+0.018);
+ gain.gain.exponentialRampToValueAtTime(mode==="sustain"?0.13:0.075,now+0.16);
+ osc.connect(gain);gain.connect(pianoAudio.destination);osc.start(now);
+ const voice={osc,gain,midi};
+ pianoVoices.set(voiceId,voice);
+ return voice;
+}
+function pianoStopVoice(voiceId){
+ const voice=pianoVoices.get(voiceId);if(!voice)return;
+ const now=pianoAudio.currentTime,mode=$("pianoMode").value;
+ voice.gain.gain.cancelScheduledValues(now);
+ voice.gain.gain.setTargetAtTime(0.0001,now,mode==="sustain"?0.65:0.12);
+ voice.osc.stop(now+(mode==="sustain"?2.2:0.55));
+ pianoVoices.delete(voiceId);
+}
+function pianoWhiteIndexBefore(semitone){
+ let count=0;for(let i=0;i<semitone;i++)if(pianoWhiteOffsets.includes(i%12))count++;
+ return count;
+}
+function renderPiano(){
+ const octaves=Number($("pianoOctaves").value),size=Number($("pianoSize").value),whiteCount=octaves*7+1;
+ const root=$("pianoKeys");root.innerHTML="";root.style.width=(whiteCount*size)+"px";
+ const total=octaves*12;
+ for(let i=0;i<=total;i++){
+  if(i===total||pianoWhiteOffsets.includes(i%12)){
+   const midi=pianoStart+i,el=document.createElement("button");
+   el.type="button";el.className="piano-white";el.dataset.midi=midi;el.style.width=size+"px";
+   el.setAttribute("aria-label",pianoNoteName(midi));el.innerHTML="<span>"+(i%12===0?pianoNoteName(midi):"")+"</span>";
+   root.appendChild(el);
+  }
+ }
+ const blackWidth=Math.max(22,Math.round(size*.62));
+ for(let i=0;i<total;i++){
+  if([1,3,6,8,10].includes(i%12)){
+   const midi=pianoStart+i,el=document.createElement("button"),whiteBefore=pianoWhiteIndexBefore(i);
+   el.type="button";el.className="piano-black";el.dataset.midi=midi;
+   el.style.width=blackWidth+"px";el.style.left=((whiteBefore+1)*size-blackWidth/2)+"px";
+   el.setAttribute("aria-label",pianoNoteName(midi));root.appendChild(el);
+  }
+ }
+ $("pianoRange").textContent=pianoNoteName(pianoStart)+" – "+pianoNoteName(pianoStart+total);
+}
+function pianoStartNote(el,pointerId){
+ const midi=Number(el.dataset.midi);if(!Number.isFinite(midi))return;
+ const voiceId="p"+pointerId;
+ if(pianoPointers.has(pointerId))return;
+ try{
+  const mode=$("pianoMode").value;
+  const notes=mode==="chord"?[midi,midi+4,midi+7]:[midi];
+  notes.forEach((note,index)=>pianoPlayOne(note,voiceId+"-"+index));
+  pianoPointers.set(pointerId,{voiceIds:notes.map((_,index)=>voiceId+"-"+index),midi});
+  el.classList.add("active");
+  $("pianoFeedback").textContent=mode==="chord"?"Accord : "+pianoNoteName(midi)+" majeur":pianoNoteName(midi);
+ }catch(error){$("pianoFeedback").textContent=error.message}
+}
+function pianoEndPointer(pointerId){
+ const active=pianoPointers.get(pointerId);if(!active)return;
+ active.voiceIds.forEach(pianoStopVoice);pianoPointers.delete(pointerId);
+ document.querySelectorAll(".piano-white.active,.piano-black.active").forEach(el=>{
+  if(Number(el.dataset.midi)===active.midi)el.classList.remove("active");
+ });
+}
+$("pianoKeys").addEventListener("pointerdown",e=>{
+ const key=e.target.closest("[data-midi]");if(!key)return;
+ e.preventDefault();key.setPointerCapture?.(e.pointerId);pianoStartNote(key,e.pointerId);
+});
+$("pianoKeys").addEventListener("pointerup",e=>pianoEndPointer(e.pointerId));
+$("pianoKeys").addEventListener("pointercancel",e=>pianoEndPointer(e.pointerId));
+$("pianoKeys").addEventListener("lostpointercapture",e=>pianoEndPointer(e.pointerId));
+$("pianoSize").oninput=renderPiano;
+$("pianoOctaves").onchange=renderPiano;
+$("octaveDown").onclick=()=>{pianoStart=Math.max(24,pianoStart-12);renderPiano()};
+$("octaveUp").onclick=()=>{pianoStart=Math.min(84,pianoStart+12);renderPiano()};
+$("pianoTab").onclick=()=>{
+ $("catalogueView").hidden=true;$("pianoView").hidden=false;$("addBtn").style.display="none";
+ $("pianoTab").classList.add("active");$("catalogueTab").classList.remove("active");
+ renderPiano();
+};
+$("catalogueTab").onclick=()=>{
+ $("pianoView").hidden=true;$("catalogueView").hidden=false;$("addBtn").style.display="";
+ $("catalogueTab").classList.add("active");$("pianoTab").classList.remove("active");
+};
+
  render();
 if("serviceWorker" in navigator && location.protocol.startsWith("http")) navigator.serviceWorker.register("./sw.js").catch(()=>{});
 </script></body></html>
