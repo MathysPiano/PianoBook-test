@@ -407,14 +407,15 @@ $("importFile").onchange=async e=>{
 let aiOcrBusy=false;
 async function aiLoadScript(){
  if(window.Tesseract)return;
+ const engineUrl=new URL("/PianoBook-Test/vendor/tesseract/tesseract.min.js",location.origin).href;
  await new Promise((resolve,reject)=>{
   const script=document.createElement("script");
-  script.src="./vendor/tesseract/tesseract.min.js";
+  script.src=engineUrl;
   script.onload=resolve;
-  script.onerror=()=>reject(new Error("Le moteur OCR local est introuvable. Recharge la page dans quelques instants."));
+  script.onerror=()=>reject(new Error("Le moteur OCR local est inaccessible à cette adresse : "+engineUrl+". Vérifie le déploiement GitHub Pages puis recharge."));
   document.head.appendChild(script);
  });
- if(!window.Tesseract)throw new Error("Le moteur OCR local ne s'est pas initialisé.");
+ if(!window.Tesseract)throw new Error("Le moteur OCR local s'est chargé, mais ne s'est pas initialisé.");
 }
 function aiColorEmojiForLine(canvas,line){
  const ctx=canvas.getContext("2d",{willReadFrequently:true});
