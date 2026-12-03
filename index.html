@@ -61,11 +61,11 @@ Tu sais satisfaire 🩷 M
 Saint oh éternel 💙"></textarea>
   <label class="ai-upload" for="aiFiles">
    <strong>📎 Ajouter des photos ou un PDF</strong>
-   <div class="ai-intro">La sélection de documents est prête ; leur lecture automatique sera ajoutée dans une prochaine étape.</div>
+   <div class="ai-intro">Ajoute plusieurs photos ou PDF. Le texte sera extrait dans ton navigateur, puis tu pourras le corriger avant analyse.</div>
    <input type="file" id="aiFiles" accept="image/*,.pdf,application/pdf" multiple>
   </label>
   <div class="ai-tools"><button class="primary" type="button" id="aiAnalyze">Analyser le texte</button><button class="secondary" type="button" id="aiClear">Effacer</button></div>
-  <div id="aiStatus" class="ai-status" aria-live="polite">L’analyse du texte se fait directement dans ton navigateur. Rien n’est envoyé à un service externe.</div>
+  <div id="aiStatus" class="ai-status" aria-live="polite">Le texte et les documents sont traités dans ton navigateur. Aucun fichier n’est envoyé à un service externe. Une connexion Internet est nécessaire pour charger les outils de lecture.</div>
   <section id="aiResults" class="ai-hidden">
    <h3 id="aiResultTitle">Chants détectés</h3>
    <div class="ai-status">Ouvre chaque chant pour vérifier ou corriger les informations avant l’ajout.</div>
@@ -391,6 +391,61 @@ $("importFile").onchange=async e=>{
 };
 
 
+
+
+let aiOcrBusy=false;
+async function aiLoadScript(src){
+ if(window.Tesseract)return;
+ await new Promise((resolve,reject)=>{
+  const script=document.createElement("script");script.src=src;script.onload=resolve;script.onerror=()=>reject(new Error("Impossible de charger le moteur de lecture. Vérifie ta connexion Internet."));document.head.appendChild(script);
+ });
+}
+async function aiReadImage(file,worker){
+ const bitmap=await createImageBitmap(file);
+ const canvas=document.createElement("canvas");const scale=Math.min(2,2400/Math.max(bitmap.width,bitmap.height));
+ canvas.width=Math.round(bitmap.width*scale);canvas.height=Math.round(bitmap.height*scale);
+ canvas.getContext("2d").drawImage(bitmap,0,0,canvas.width,canvas.height);bitmap.close?.();
+ const result=await worker.recognize(canvas);
+ return result.data.text||"";
+}
+async function aiReadPdf(file,worker){
+ const pdfjs=await import("https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.4.168/pdf.min.mjs");
+ pdfjs.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.4.168/pdf.worker.min.mjs";
+ const doc=await pdfjs.getDocument({data:await file.arrayBuffer()}).promise;
+ if(doc.numPages>20)throw new Error("Ce PDF contient "+doc.numPages+" pages. Pour cette première version, limite-toi à 20 pages par document.");
+ let output="";
+ for(let n=1;n<=doc.numPages;n++){
+  $("aiStatus").textContent="Lecture du PDF : page "+n+" sur "+doc.numPages+"…";
+  const page=await doc.getPage(n),viewport=page.getViewport({scale:1.7});
+  const canvas=document.createElement("canvas");canvas.width=Math.ceil(viewport.width);canvas.height=Math.ceil(viewport.height);
+  await page.render({canvasContext:canvas.getContext("2d"),viewport}).promise;
+  const result=await worker.recognize(canvas);output+="\n"+(result.data.text||"");
+  page.cleanup();
+ }
+ return output;
+}
+$("aiFiles").addEventListener("change",async()=>{
+ const files=Array.from($("aiFiles").files||[]);
+ if(!files.length||aiOcrBusy)return;
+ aiOcrBusy=true;$("aiAnalyze").disabled=true;
+ let worker=null,allText="";
+ try{
+  $("aiStatus").textContent="Chargement du moteur de lecture…";
+  await aiLoadScript("https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js");
+  worker=await Tesseract.createWorker("fra+eng",1,{logger:m=>{if(m.status==="recognizing text")$("aiStatus").textContent="Reconnaissance du texte : "+Math.round((m.progress||0)*100)+" %…";}});
+  for(let i=0;i<files.length;i++){
+   const file=files[i];$("aiStatus").textContent="Lecture du document "+(i+1)+" sur "+files.length+" : "+file.name;
+   if(file.type==="application/pdf"||file.name.toLowerCase().endsWith(".pdf"))allText+="\n\n"+await aiReadPdf(file,worker);
+   else if(file.type.startsWith("image/"))allText+="\n\n"+await aiReadImage(file,worker);
+   else $("aiStatus").textContent="Format ignoré : "+file.name;
+  }
+  if(allText.trim()){
+   $("aiText").value=($("aiText").value.trim()?$("aiText").value.trim()+"\n\n":"")+allText.trim();
+   aiSaveDraft();$("aiStatus").textContent="Lecture terminée ! Le texte extrait a été ajouté à la zone de texte. Vérifie-le, puis appuie sur « Analyser le texte ».";
+  }else $("aiStatus").textContent="Aucun texte n’a pu être extrait de ces documents.";
+ }catch(error){$("aiStatus").textContent="Lecture impossible : "+error.message;}
+ finally{if(worker)await worker.terminate();$("aiAnalyze").disabled=false;aiOcrBusy=false;$("aiFiles").value="";}
+});
 
 const AI_DRAFT_KEY="pianobook_ai_import_draft_v1";
 let aiDraft=null;
