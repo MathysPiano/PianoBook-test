@@ -481,6 +481,18 @@ $("aiFiles").addEventListener("change",async()=>{
 
 const AI_DRAFT_KEY="pianobook_ai_import_draft_v1";
 let aiDraft=null;
+function aiCleanSongTitle(value){
+ return String(value||"")
+  .normalize("NFC")
+  // Retire les puces, tirets et numéros placés avant le titre.
+  .replace(/^\s*(?:(?:[-–—•*·▪◦]+)\s*|(?:\d{1,3}[.)、])\s*)+/u,"")
+  // Retire les symboles parasites souvent ajoutés par l'OCR, sans toucher aux accents.
+  .replace(/[^\p{L}\p{N}\s'’\u2010-\u2014,.:!?]/gu," ")
+  .replace(/[|¦_~=<>]+/g," ")
+  .replace(/\s+/g," ")
+  .replace(/^[-–—•*·\s]+|[-–—•*·\s]+$/gu,"")
+  .trim();
+}
 function aiParseText(raw){
  const lines=raw.replace(/\r\n?/g,"\n").split("\n").map(x=>x.trim()).filter(Boolean);
  const result=[];
@@ -496,9 +508,8 @@ function aiParseText(raw){
   clean=clean.replace(/\b[PM]\b/gi," ");
   let chords="";
   clean=clean.replace(/\(([^)]*)\)/g,(_,inside)=>{chords=chords?chords+"\n"+inside.trim():inside.trim();return " "});
-  clean=clean.replace(/[❤️🩷🧡💙]/gu," ")
-   .replace(/^\s*(?:[-•*]|\d+[.)])\s*/,"")
-   .replace(/\s+/g," ").trim();
+  clean=clean.replace(/[❤️🩷🧡💙]/gu," ");
+  clean=aiCleanSongTitle(clean);
   if(!clean)continue;
   result.push({title:clean,status,parts,chords,notes:""});
  }
