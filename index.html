@@ -80,7 +80,9 @@ Saint oh éternel 💙"></textarea>
  <div class="row" style="margin:14px 0">
   <button class="secondary" id="exportBtn" type="button">📤 Exporter ma bibliothèque</button>
   <button class="secondary" id="importBtn" type="button">📥 Restaurer une sauvegarde</button>
+  <button class="secondary" id="importSongBtn" type="button">🎵 Importer un chant</button>
   <input type="file" id="importFile" accept=".json,application/json" hidden>
+  <input type="file" id="importSongFile" accept=".json,application/json" hidden>
 </div>
 <div class="smallnote">Tes modifications sont sauvegardées sur cet appareil. Pense à conserver une sauvegarde exportée.</div></main>
 <button class="fab" id="addBtn">＋ Ajouter un chant</button>
@@ -110,7 +112,7 @@ Saint oh éternel 💙"></textarea>
    <div class="smallnote" id="audioStatus" aria-live="polite">Aucun enregistrement pour ce chant.</div>
   </section>
   <div class="actions"><button type="button" class="secondary" id="cancel">Annuler</button><button class="primary" type="submit">Enregistrer</button></div>
-  <div class="actions" id="deleteWrap"><button type="button" class="danger" id="deleteBtn">Supprimer ce chant</button></div>
+  <div class="actions" id="deleteWrap"><button type="button" class="secondary" id="shareSongBtn">📤 Partager le chant</button><button type="button" class="danger" id="deleteBtn">Supprimer ce chant</button></div>
  </form>
 </dialog>
 <script>
@@ -203,7 +205,7 @@ async function edit(id){
  $("partM").checked=!!s?.parts.includes("M");
  $("chords").value=s?.chords||"";
  $("notes").value=s?.notes||"";
- $("deleteWrap").style.display=s?"flex":"none";
+ $("deleteWrap").style.display=s?"flex":"none";$("shareSongBtn").style.display=s?"inline-block":"none";
  $("audioSection").style.display=s?"block":"none";
  clearAudioUrl();
  if(s)await refreshAudio(s.id);
@@ -328,6 +330,12 @@ $("exportBtn").onclick=async()=>{
 };
 
 $("importBtn").onclick=()=>$("importFile").click();
+$("importSongBtn").onclick=()=>$("importSongFile").click();
+function validateSharedSong(song){return !!song&&typeof song.title==="string"&&song.title.trim().length>0&&["want","learning","learned","mastered"].includes(song.status)&&Array.isArray(song.parts)&&song.parts.every(p=>p==="P"||p==="M")&&new Set(song.parts).size===song.parts.length&&typeof song.chords==="string"&&typeof song.notes==="string"}
+function base64ToBlob(data,type){if(typeof data!=="string"||data.length>30*1024*1024||!/^[A-Za-z0-9+/]*={0,2}$/.test(data))throw new Error("Données audio invalides ou trop volumineuses.");const binary=atob(data),bytes=new Uint8Array(binary.length);for(let i=0;i<binary.length;i++)bytes[i]=binary.charCodeAt(i);return new Blob([bytes],{type:type||"application/octet-stream"})}
+function blobToBase64(blob){return new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result).split(",")[1]);reader.onerror=()=>reject(reader.error||new Error("Lecture audio impossible."));reader.readAsDataURL(blob)})}
+$("shareSongBtn").onclick=async()=>{const song=songs.find(s=>s.id===Number($("songId").value));if(!song)return;const button=$("shareSongBtn"),oldLabel=button.textContent;button.disabled=true;button.textContent="Préparation…";try{const recording=await getRecording(song.id);const payload={app:"PianoBook",type:"single-song",version:1,exportedAt:new Date().toISOString(),song:{...song,parts:[...song.parts]},recording:recording?{type:recording.type||"application/octet-stream",data:await blobToBase64(recording)}:null};const safeTitle=song.title.normalize("NFC").replace(/[^\p{L}\p{N}-]+/gu,"-").replace(/^-|-$/g,"").slice(0,55)||"chant";const file=new File([JSON.stringify(payload,null,2)],"PianoBook-chant-"+safeTitle+".json",{type:"application/json"});if(navigator.share&&navigator.canShare?.({files:[file]})){await navigator.share({files:[file],title:"Partager "+song.title,text:"Voici un chant partagé depuis PianoBook."})}else{downloadBackup(payload,"PianoBook-chant-"+safeTitle+".json");alert("Le fichier du chant a été téléchargé. Tu peux maintenant le joindre dans WhatsApp ou l'envoyer comme document.")}}catch(error){if(error.name!=="AbortError")alert("Partage impossible : "+error.message)}finally{button.disabled=false;button.textContent=oldLabel}};
+$("importSongFile").onchange=async e=>{const file=e.target.files?.[0];if(!file)return;let addedId=null,audioSaved=false;const previousSongs=songs;try{if(file.size>40*1024*1024)throw new Error("Ce fichier est trop volumineux.");const data=JSON.parse(await file.text());if(data?.app!=="PianoBook"||data?.type!=="single-song"||data?.version!==1||!validateSharedSong(data.song))throw new Error("Ce fichier n'est pas un chant PianoBook valide.");if(data.recording!==null&&data.recording!==undefined&&(!data.recording||typeof data.recording.type!=="string"||typeof data.recording.data!=="string"))throw new Error("L'enregistrement joint est invalide.");const title=data.song.title.trim();if(!confirm("Ajouter « "+title+" » à ta bibliothèque ? Tes autres chants ne seront pas remplacés."))return;let newId=Date.now();while(songs.some(s=>String(s.id)===String(newId)))newId++;const imported={id:newId,title,status:data.song.status,parts:[...data.song.parts],chords:data.song.chords,notes:data.song.notes};if(data.recording){const audioBlob=base64ToBlob(data.recording.data,data.recording.type);await putRecording(newId,audioBlob);audioSaved=true}addedId=newId;songs=[imported,...songs];try{save()}catch(error){songs=previousSongs;throw error}render();alert("« "+title+" » a été ajouté à ta bibliothèque"+(audioSaved?", avec son enregistrement.":"."))}catch(error){songs=previousSongs;if(audioSaved&&addedId!==null)try{await removeRecording(addedId)}catch(cleanupError){}alert("Import du chant impossible : "+error.message)}finally{e.target.value=""}};
 
 $("importFile").onchange=async e=>{
   const file=e.target.files[0];
