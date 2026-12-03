@@ -36,6 +36,17 @@ label{display:block;color:var(--muted);font-size:13px;margin:14px 0 6px}input,te
 .ai-upload input{margin-top:12px;font-size:13px}
 .ai-coming{color:#d5c8ff;font-size:13px;line-height:1.5;margin-top:14px}
 .ai-text{min-height:145px}
+
+.ai-list{display:grid;gap:10px;margin-top:14px}
+.ai-song{background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:13px}
+.ai-song summary{font-weight:700;cursor:pointer}
+.ai-song label{margin-top:10px}
+.ai-song .row{margin-top:8px}
+.ai-song input[type=checkbox]{width:auto}
+.ai-tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.ai-tools button{flex:1}
+.ai-status{font-size:13px;color:var(--muted);margin-top:10px;line-height:1.45}
+.ai-hidden{display:none!important}
 </style></head>
 <body>
 <header><h1>🎹 PianoBook</h1><div class="sub">Ta bibliothèque de chants au piano</div><nav class="topnav"><button type="button" id="catalogueTab" class="active">📚 Bibliothèque</button><button type="button" id="aiTab">✨ Assistant IA</button></nav></header>
@@ -43,15 +54,24 @@ label{display:block;color:var(--muted);font-size:13px;margin:14px 0 6px}input,te
  <div class="ai-panel">
   <h2 style="margin:2px 0 8px">✨ Assistant IA</h2>
   <p class="ai-intro">Prépare l’ajout de plusieurs chants dans ta bibliothèque. L’assistant pourra lire tes notes, repérer les titres, les cœurs de progression, les parties P/M et les suites de notes.</p>
-  <label for="aiText">Coller tes notes ou ta liste de chants</label>
-  <textarea class="ai-text" id="aiText" placeholder="Colle ici tes titres, tes notes et tes indications…"></textarea>
+  <label for="aiText">1. Colle tes notes ou ta liste de chants</label>
+  <textarea class="ai-text" id="aiText" placeholder="Exemple :
+Esprit de Dieu règne ❤️ (6-5-4-2-3-4-5-6) P M
+Tu sais satisfaire 🩷 M
+Saint oh éternel 💙"></textarea>
   <label class="ai-upload" for="aiFiles">
    <strong>📎 Ajouter des photos ou un PDF</strong>
-   <div class="ai-intro">Tu pourras regrouper plusieurs documents dans un même import.</div>
+   <div class="ai-intro">La sélection de documents est prête ; leur lecture automatique sera ajoutée dans une prochaine étape.</div>
    <input type="file" id="aiFiles" accept="image/*,.pdf,application/pdf" multiple>
   </label>
-  <div class="ai-coming">L’interface est en préparation. L’analyse automatique n’est pas encore activée : aucun document n’est envoyé ni traité pour le moment.</div>
-  <button class="primary" type="button" id="aiAnalyze" disabled style="width:100%;margin-top:14px;opacity:.55">Analyser mon import — bientôt disponible</button>
+  <div class="ai-tools"><button class="primary" type="button" id="aiAnalyze">Analyser le texte</button><button class="secondary" type="button" id="aiClear">Effacer</button></div>
+  <div id="aiStatus" class="ai-status" aria-live="polite">L’analyse du texte se fait directement dans ton navigateur. Rien n’est envoyé à un service externe.</div>
+  <section id="aiResults" class="ai-hidden">
+   <h3 id="aiResultTitle">Chants détectés</h3>
+   <div class="ai-status">Ouvre chaque chant pour vérifier ou corriger les informations avant l’ajout.</div>
+   <div id="aiSongList" class="ai-list"></div>
+   <button class="primary" type="button" id="aiAddAll" style="width:100%;margin-top:16px">Tout ajouter à ma bibliothèque</button>
+  </section>
  </div>
 </section>
 <main id="catalogueView">
@@ -371,6 +391,76 @@ $("importFile").onchange=async e=>{
 };
 
 
+
+const AI_DRAFT_KEY="pianobook_ai_import_draft_v1";
+let aiDraft=null;
+function aiParseText(raw){
+ const lines=raw.split(/\\r?\\n/).map(x=>x.trim()).filter(Boolean);
+ const result=[];
+ const hearts={"❤️":"mastered","🩷":"learned","🧡":"learning","💙":"want"};
+ for(const line of lines){
+  if(/^([•*-]|\\d+[.)])\\s*$/.test(line))continue;
+  let status="want",clean=line;
+  for(const [heart,value] of Object.entries(hearts)){if(clean.includes(heart)){status=value;clean=clean.replaceAll(heart," ");break}}
+  const parts=[];
+  const flags=clean.match(/(?:^|[\\s([{])([PM])(?:[\\s)\\]}]|$)/gi)||[];
+  flags.forEach(flag=>{const p=flag.toUpperCase().includes("P")?"P":"M";if(!parts.includes(p))parts.push(p)});
+  clean=clean.replace(/\\b[PM]\\b/gi," ").replace(/[\\[\\]{}]/g," ");
+  let chords="";
+  clean=clean.replace(/\\(([^)]*)\\)/g,(_,inside)=>{if(!chords)chords=inside.trim();else chords+="\\n"+inside.trim();return " "});
+  clean=clean.replace(/[❤️🩷🧡💙]/gu," ").replace(/\\s+/g," ").trim().replace(/^[•*-]\\s*/,"").replace(/^\\d+[.)]\\s*/,"");
+  if(!clean)continue;
+  result.push({title:clean,status,parts,chords,notes:""});
+ }
+ return result;
+}
+function aiSaveDraft(){try{localStorage.setItem(AI_DRAFT_KEY,JSON.stringify({text:$("aiText").value,songs:aiDraft||[]}))}catch(e){}}
+function aiShowDraftPrompt(){
+ let saved=null;try{saved=JSON.parse(localStorage.getItem(AI_DRAFT_KEY)||"null")}catch(e){}
+ if(saved&&((saved.text||"").trim()||(saved.songs||[]).length)){
+  const resume=confirm("Tu as un import en cours, veux-tu le reprendre ?\\n\\nOK : Reprendre\\nAnnuler : Plus tard");
+  if(resume){$("aiText").value=saved.text||"";aiDraft=Array.isArray(saved.songs)?saved.songs:[];if(aiDraft.length)aiRenderResults();$("aiStatus").textContent="Ton brouillon a été retrouvé."}
+ }
+}
+function aiRenderResults(){
+ $("aiResults").classList.remove("ai-hidden");
+ $("aiResultTitle").textContent=aiDraft.length+" chant(s) détecté(s)";
+ $("aiSongList").innerHTML=aiDraft.map((song,i)=>`<details class="ai-song" open><summary>${i+1}. ${esc(song.title||"Sans titre")}</summary>
+ <label>Titre</label><input data-ai-field="title" data-ai-index="${i}" value="${esc(song.title)}">
+ <label>Progression</label><select data-ai-field="status" data-ai-index="${i}"><option value="want" ${song.status==="want"?"selected":""}>💙 À apprendre</option><option value="learning" ${song.status==="learning"?"selected":""}>🧡 En apprentissage</option><option value="learned" ${song.status==="learned"?"selected":""}>🩷 Appris</option><option value="mastered" ${song.status==="mastered"?"selected":""}>❤️ Validé à 100 %</option></select>
+ <label>Ce que tu connais</label><div class="row"><label class="choice"><input type="checkbox" data-ai-part="P" data-ai-index="${i}" ${song.parts.includes("P")?"checked":""}> Paroles (P)</label><label class="choice"><input type="checkbox" data-ai-part="M" data-ai-index="${i}" ${song.parts.includes("M")?"checked":""}> Mélodie (M)</label></div>
+ <label>Accords / notes / suites de chiffres</label><textarea data-ai-field="chords" data-ai-index="${i}">${esc(song.chords)}</textarea>
+ <label>Notes personnelles</label><textarea data-ai-field="notes" data-ai-index="${i}">${esc(song.notes)}</textarea>
+ </details>`).join("");
+ $("aiSongList").querySelectorAll("[data-ai-field]").forEach(el=>el.addEventListener("input",()=>{aiDraft[Number(el.dataset.aiIndex)][el.dataset.aiField]=el.value;aiSaveDraft()}));
+ $("aiSongList").querySelectorAll("[data-ai-part]").forEach(el=>el.addEventListener("change",()=>{const song=aiDraft[Number(el.dataset.aiIndex)],p=el.dataset.aiPart;song.parts=el.checked?[...new Set([...song.parts,p])]:song.parts.filter(x=>x!==p);aiSaveDraft()}));
+}
+$("aiAnalyze").onclick=()=>{
+ const parsed=aiParseText($("aiText").value);
+ if(!parsed.length){$("aiStatus").textContent="Je n’ai pas repéré de titre. Mets un chant par ligne, puis réessaie.";return}
+ aiDraft=parsed;aiRenderResults();aiSaveDraft();
+ $("aiStatus").textContent="Analyse locale terminée. Vérifie les informations : les éléments ambigus peuvent nécessiter une correction.";
+};
+$("aiClear").onclick=()=>{
+ if(!confirm("Effacer le texte et le brouillon de cet import ?"))return;
+ $("aiText").value="";aiDraft=[];$("aiResults").classList.add("ai-hidden");localStorage.removeItem(AI_DRAFT_KEY);$("aiStatus").textContent="Brouillon effacé.";
+};
+$("aiText").addEventListener("input",aiSaveDraft);
+$("aiAddAll").onclick=()=>{
+ if(!aiDraft?.length)return;
+ const additions=aiDraft.map(song=>({id:Date.now()+Math.floor(Math.random()*1000000),title:song.title.trim(),status:song.status,parts:[...song.parts],chords:song.chords.trim(),notes:song.notes.trim()})).filter(song=>song.title);
+ if(!additions.length){alert("Aucun titre valide à ajouter.");return}
+ const previous=songs;songs=[...additions,...songs];
+ try{save()}catch(error){songs=previous;alert(error.message);return}
+ localStorage.removeItem(AI_DRAFT_KEY);aiDraft=[];
+ $("aiText").value="";$("aiResults").classList.add("ai-hidden");
+ $("aiStatus").textContent=additions.length+" chant(s) ajouté(s) à ta bibliothèque !";
+ alert(additions.length+" chant(s) ajouté(s) à ta bibliothèque.");
+ render();
+ $("assistantView").hidden=true;$("catalogueView").hidden=false;$("addBtn").style.display="";
+ $("catalogueTab").classList.add("active");$("aiTab").classList.remove("active");
+};
+aiShowDraftPrompt();
 $("aiTab").onclick=()=>{
  $("catalogueView").hidden=true;$("assistantView").hidden=false;$("addBtn").style.display="none";
  $("aiTab").classList.add("active");$("catalogueTab").classList.remove("active");
