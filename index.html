@@ -189,10 +189,33 @@ async function refreshAudio(id){
  clearAudioUrl();
  const player=$("audioPlayer"),del=$("deleteAudioBtn"),status=$("audioStatus");
  player.pause();player.removeAttribute("src");player.load();
+ player.onerror=null;
  try{
   const blob=await getRecording(id);
-  if(blob){currentAudioUrl=URL.createObjectURL(blob);player.src=currentAudioUrl;player.style.display="block";del.style.display="inline-block";status.textContent="Ton enregistrement est prêt à être écouté."}
-  else{player.style.display="none";del.style.display="none";status.textContent="Aucun enregistrement pour ce chant."}
+  if(blob && blob.size>0){
+   const mime=blob.type||"application/octet-stream";
+   const support=player.canPlayType(mime);
+   if(support===""){
+    player.style.display="none";del.style.display="inline-block";
+    status.textContent="Format audio non reconnu par ce navigateur ("+mime+"). Essaie d’ouvrir le lien directement dans Chrome.";
+    return;
+   }
+   currentAudioUrl=URL.createObjectURL(blob);
+   player.src=currentAudioUrl;
+   player.preload="metadata";
+   player.style.display="block";
+   del.style.display="inline-block";
+   status.textContent="Enregistrement chargé ("+mime+").";
+   player.onerror=()=>{
+    const code=player.error?.code||"inconnu";
+    status.textContent="Android n’arrive pas à décoder cet audio (erreur "+code+", format "+mime+"). Essaie d’ouvrir le lien directement dans Chrome.";
+   };
+   player.onloadedmetadata=()=>{status.textContent="Ton enregistrement est prêt à être écouté."};
+   player.load();
+  }else{
+   player.style.display="none";del.style.display="none";
+   status.textContent=blob?"L’enregistrement est vide.":"Aucun enregistrement pour ce chant.";
+  }
  }catch(error){status.textContent="Impossible d'accéder au stockage audio."}
 }
 async function edit(id){
