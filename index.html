@@ -430,7 +430,7 @@ function aiTextWithColors(canvas,result){
 }
 async function aiReadImage(file,worker){
  const bitmap=await createImageBitmap(file);
- const canvas=document.createElement("canvas");const scale=Math.min(2,2400/Math.max(bitmap.width,bitmap.height));
+ const canvas=document.createElement("canvas");const scale=Math.min(3,3000/Math.max(bitmap.width,bitmap.height));
  canvas.width=Math.round(bitmap.width*scale);canvas.height=Math.round(bitmap.height*scale);
  canvas.getContext("2d").drawImage(bitmap,0,0,canvas.width,canvas.height);bitmap.close?.();
  const result=await worker.recognize(canvas);
@@ -444,7 +444,7 @@ async function aiReadPdf(file,worker){
  let output="";
  for(let n=1;n<=doc.numPages;n++){
   $("aiStatus").textContent="Lecture du PDF : page "+n+" sur "+doc.numPages+"…";
-  const page=await doc.getPage(n),viewport=page.getViewport({scale:1.7});
+  const page=await doc.getPage(n),viewport=page.getViewport({scale:2.0});
   const canvas=document.createElement("canvas");canvas.width=Math.ceil(viewport.width);canvas.height=Math.ceil(viewport.height);
   await page.render({canvasContext:canvas.getContext("2d"),viewport}).promise;
   const result=await worker.recognize(canvas);output+="\n"+aiTextWithColors(canvas,result);
@@ -461,16 +461,20 @@ $("aiFiles").addEventListener("change",async()=>{
   $("aiStatus").textContent="Chargement du moteur de lecture…";
   await aiLoadScript("https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js");
   worker=await Tesseract.createWorker("fra+eng",1,{logger:m=>{if(m.status==="recognizing text")$("aiStatus").textContent="Reconnaissance du texte : "+Math.round((m.progress||0)*100)+" %…";}});
+  const failures=[];
   for(let i=0;i<files.length;i++){
    const file=files[i];$("aiStatus").textContent="Lecture du document "+(i+1)+" sur "+files.length+" : "+file.name;
-   if(file.type==="application/pdf"||file.name.toLowerCase().endsWith(".pdf"))allText+="\n\n"+await aiReadPdf(file,worker);
-   else if(file.type.startsWith("image/"))allText+="\n\n"+await aiReadImage(file,worker);
-   else $("aiStatus").textContent="Format ignoré : "+file.name;
+   try{
+    if(file.type==="application/pdf"||file.name.toLowerCase().endsWith(".pdf"))allText+="\n\n"+await aiReadPdf(file,worker);
+    else if(file.type.startsWith("image/"))allText+="\n\n"+await aiReadImage(file,worker);
+    else failures.push(file.name+" : format non pris en charge");
+   }catch(fileError){failures.push(file.name+" : "+fileError.message);}
   }
   if(allText.trim()){
    $("aiText").value=($("aiText").value.trim()?$("aiText").value.trim()+"\n\n":"")+allText.trim();
-   aiSaveDraft();$("aiStatus").textContent="Lecture terminée ! Le texte extrait a été ajouté à la zone de texte. Vérifie-le, puis appuie sur « Analyser le texte ».";
-  }else $("aiStatus").textContent="Aucun texte n’a pu être extrait de ces documents.";
+   aiSaveDraft();
+   $("aiStatus").textContent="Lecture terminée ! Le texte extrait a été ajouté. Vérifie-le avant analyse."+(failures.length?"\n\nDocuments non lus : "+failures.join(" ; "):"");
+  }else $("aiStatus").textContent=failures.length?"Aucun document n’a pu être lu : "+failures.join(" ; "):"Aucun texte n’a pu être extrait de ces documents.";
  }catch(error){$("aiStatus").textContent="Lecture impossible : "+error.message;}
  finally{if(worker)await worker.terminate();$("aiAnalyze").disabled=false;aiOcrBusy=false;$("aiFiles").value="";}
 });
