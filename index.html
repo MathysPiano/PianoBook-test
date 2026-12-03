@@ -53,7 +53,7 @@ label{display:block;color:var(--muted);font-size:13px;margin:14px 0 6px}input,te
 <section id="assistantView" hidden>
  <div class="ai-panel">
   <h2 style="margin:2px 0 8px">✨ Assistant IA</h2>
-  <p class="ai-intro">Prépare l’ajout de plusieurs chants dans ta bibliothèque. L’assistant pourra lire tes notes, repérer les titres, les cœurs de progression, les parties P/M et les suites de notes.</p>
+  <p class="ai-intro">Prépare l’ajout de plusieurs chants dans ta bibliothèque. L’assistant pourra lire tes notes, repérer les titres, les cœurs de progression, les parties P/M et les suites de notes.</p><p class="smallnote">Bienvenue sur PianoBook ! Ta bibliothèque et tes enregistrements restent sur cet appareil : ils ne sont pas synchronisés avec d’autres appareils. Pense à exporter régulièrement une sauvegarde et à la conserver en lieu sûr.</p>
   <label for="aiText">1. Colle tes notes ou ta liste de chants</label>
   <textarea class="ai-text" id="aiText" placeholder="Exemple :
 Esprit de Dieu règne ❤️ (6-5-4-2-3-4-5-6) P M
@@ -276,7 +276,7 @@ $("songForm").onsubmit=e=>{
   render();
 };
 
-$("deleteBtn").onclick=()=>{
+$("deleteBtn").onclick=async()=>{
   const id=Number($("songId").value);
 
   if(confirm("Supprimer ce chant de PianoBook ?")){
@@ -289,6 +289,12 @@ $("deleteBtn").onclick=()=>{
       songs=previousSongs;
       alert(error.message);
       return;
+    }
+
+    try{
+      await removeRecording(id);
+    }catch(error){
+      alert("Le chant a été supprimé, mais son ancien enregistrement n'a pas pu être effacé du stockage.");
     }
 
     $("editor").close();
