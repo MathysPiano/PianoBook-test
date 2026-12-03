@@ -56,6 +56,17 @@ label{display:block;color:var(--muted);font-size:13px;margin:14px 0 6px}input,te
   </div>
   <label for="chords">Accords / notes / suites de chiffres</label><textarea id="chords" placeholder="Ex. : 6-5-4-2…"></textarea>
   <label for="notes">Notes personnelles</label><textarea id="notes" placeholder="Tes rappels, astuces, tonalité…"></textarea>
+  <section id="audioSection" style="margin-top:18px;padding:14px;background:var(--panel2);border:1px solid var(--line);border-radius:14px">
+   <strong>🎙️ Mon enregistrement</strong>
+   <div class="smallnote" style="margin:6px 0 12px">Enregistre ta propre version de ce chant.</div>
+   <div class="row">
+    <button type="button" class="secondary" id="recordBtn">🔴 Enregistrer</button>
+    <button type="button" class="secondary" id="stopRecordBtn" disabled>⏹ Arrêter</button>
+    <button type="button" class="secondary" id="deleteAudioBtn" style="display:none">🗑 Supprimer</button>
+   </div>
+   <audio id="audioPlayer" controls style="display:none;width:100%;margin-top:12px"></audio>
+   <div class="smallnote" id="audioStatus" aria-live="polite">Aucun enregistrement pour ce chant.</div>
+  </section>
   <div class="actions"><button type="button" class="secondary" id="cancel">Annuler</button><button class="primary" type="submit">Enregistrer</button></div>
   <div class="actions" id="deleteWrap"><button type="button" class="danger" id="deleteBtn">Supprimer ce chant</button></div>
  </form>
@@ -87,7 +98,102 @@ function save(){
  document.querySelectorAll("[data-edit]").forEach(b=>b.onclick=()=>edit(Number(b.dataset.edit)));
 }
 function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
-function edit(id){const s=songs.find(x=>x.id===id);$("dialogTitle").textContent=s?"Modifier le chant":"Ajouter un chant";$("songId").value=s?.id||"";$("title").value=s?.title||"";$("status").value=s?.status||"want";$("partP").checked=!!s?.parts.includes("P");$("partM").checked=!!s?.parts.includes("M");$("chords").value=s?.chords||"";$("notes").value=s?.notes||"";$("deleteWrap").style.display=s?"flex":"none";$("editor").showModal()}
+let audioDbPromise;
+function openAudioDb(){
+ if(!("indexedDB" in window))return Promise.reject(new Error("Le stockage audio n'est pas disponible sur ce navigateur."));
+ if(!audioDbPromise)audioDbPromise=new Promise((resolve,reject)=>{
+  const request=indexedDB.open("PianoBookAudio",1);
+  request.onupgradeneeded=()=>{if(!request.result.objectStoreNames.contains("recordings"))request.result.createObjectStore("recordings")};
+  request.onsuccess=()=>resolve(request.result);
+  request.onerror=()=>reject(request.error);
+ });
+ return audioDbPromise;
+}
+async function getRecording(id){
+ const db=await openAudioDb();
+ return new Promise((resolve,reject)=>{
+  const request=db.transaction("recordings","readonly").objectStore("recordings").get(String(id));
+  request.onsuccess=()=>resolve(request.result||null);
+  request.onerror=()=>reject(request.error);
+ });
+}
+async function putRecording(id,blob){
+ const db=await openAudioDb();
+ return new Promise((resolve,reject)=>{
+  const tx=db.transaction("recordings","readwrite");
+  tx.objectStore("recordings").put(blob,String(id));
+  tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);
+ });
+}
+async function removeRecording(id){
+ const db=await openAudioDb();
+ return new Promise((resolve,reject)=>{
+  const tx=db.transaction("recordings","readwrite");
+  tx.objectStore("recordings").delete(String(id));
+  tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);
+ });
+}
+let currentAudioUrl=null,mediaRecorder=null,recordedChunks=[];
+function clearAudioUrl(){
+ if(currentAudioUrl){URL.revokeObjectURL(currentAudioUrl);currentAudioUrl=null}
+}
+async function refreshAudio(id){
+ clearAudioUrl();
+ const player=$("audioPlayer"),del=$("deleteAudioBtn"),status=$("audioStatus");
+ player.pause();player.removeAttribute("src");player.load();
+ try{
+  const blob=await getRecording(id);
+  if(blob){currentAudioUrl=URL.createObjectURL(blob);player.src=currentAudioUrl;player.style.display="block";del.style.display="inline-block";status.textContent="Ton enregistrement est prêt à être écouté."}
+  else{player.style.display="none";del.style.display="none";status.textContent="Aucun enregistrement pour ce chant."}
+ }catch(error){status.textContent="Impossible d'accéder au stockage audio."}
+}
+async function edit(id){
+ const s=songs.find(x=>x.id===id);
+ $("dialogTitle").textContent=s?"Modifier le chant":"Ajouter un chant";
+ $("songId").value=s?.id||"";
+ $("title").value=s?.title||"";
+ $("status").value=s?.status||"want";
+ $("partP").checked=!!s?.parts.includes("P");
+ $("partM").checked=!!s?.parts.includes("M");
+ $("chords").value=s?.chords||"";
+ $("notes").value=s?.notes||"";
+ $("deleteWrap").style.display=s?"flex":"none";
+ $("audioSection").style.display=s?"block":"none";
+ clearAudioUrl();
+ if(s)await refreshAudio(s.id);
+ $("editor").showModal();
+}
+$("recordBtn").onclick=async()=>{
+ const id=Number($("songId").value);
+ if(!id)return;
+ if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder){$("audioStatus").textContent="L'enregistrement audio n'est pas pris en charge par ce navigateur.";return}
+ try{
+  const stream=await navigator.mediaDevices.getUserMedia({audio:true});
+  recordedChunks=[];
+  const mime=["audio/mp4","audio/webm;codecs=opus","audio/webm"].find(type=>MediaRecorder.isTypeSupported?.(type));
+  mediaRecorder=mime?new MediaRecorder(stream,{mimeType:mime}):new MediaRecorder(stream);
+  mediaRecorder.ondataavailable=e=>{if(e.data.size)recordedChunks.push(e.data)};
+  mediaRecorder.onstop=async()=>{
+   stream.getTracks().forEach(track=>track.stop());
+   try{
+    const blob=new Blob(recordedChunks,{type:mediaRecorder.mimeType||"audio/webm"});
+    await putRecording(id,blob);
+    await refreshAudio(id);
+    $("audioStatus").textContent="Enregistrement sauvegardé sur cet appareil.";
+   }catch(error){$("audioStatus").textContent="Impossible de sauvegarder cet enregistrement."}
+   $("recordBtn").disabled=false;$("stopRecordBtn").disabled=true;
+  };
+  mediaRecorder.start();
+  $("recordBtn").disabled=true;$("stopRecordBtn").disabled=false;
+  $("audioStatus").textContent="Enregistrement en cours…";
+ }catch(error){$("audioStatus").textContent="Accès au micro refusé ou indisponible."}
+};
+$("stopRecordBtn").onclick=()=>{if(mediaRecorder?.state==="recording")mediaRecorder.stop()};
+$("deleteAudioBtn").onclick=async()=>{
+ const id=Number($("songId").value);
+ if(!confirm("Supprimer l'enregistrement de ce chant ?"))return;
+ try{await removeRecording(id);await refreshAudio(id)}catch(error){$("audioStatus").textContent="Suppression impossible."}
+};
 $("addBtn").onclick=()=>edit(null);$("cancel").onclick=()=>$("editor").close();$("search").addEventListener("input",render);
 $("songForm").onsubmit=e=>{
   e.preventDefault();
@@ -153,13 +259,20 @@ function downloadBackup(data,filename){
   setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
 
-$("exportBtn").onclick=()=>{
-  downloadBackup({
-    app:"PianoBook",
-    version:1,
-    exportedAt:new Date().toISOString(),
-    songs:songs
-  },"PianoBook-sauvegarde.json");
+$("exportBtn").onclick=async()=>{
+ try{
+  const recordings=[];
+  for(const song of songs){
+   const blob=await getRecording(song.id);
+   if(blob){
+    const base64=await new Promise((resolve,reject)=>{
+     const reader=new FileReader();reader.onload=()=>resolve(String(reader.result).split(",")[1]);reader.onerror=()=>reject(reader.error);reader.readAsDataURL(blob);
+    });
+    recordings.push({songId:song.id,type:blob.type||"audio/webm",data:base64});
+   }
+  }
+  downloadBackup({app:"PianoBook",version:2,exportedAt:new Date().toISOString(),songs:songs,recordings:recordings},"PianoBook-sauvegarde.json");
+ }catch(error){alert("Export impossible : "+error.message)}
 };
 
 $("importBtn").onclick=()=>$("importFile").click();
@@ -199,6 +312,9 @@ $("importFile").onchange=async e=>{
       JSON.stringify(previousSongs)
     );
 
+    const importedRecordings=Array.isArray(data.recordings)?data.recordings:[];
+    if(!importedRecordings.every(a=>a&&Number.isSafeInteger(a.songId)&&typeof a.type==="string"&&typeof a.data==="string"&&/^[A-Za-z0-9+/]+=*$/.test(a.data)&&imported.some(s=>s.id===a.songId)))throw new Error("Les enregistrements de la sauvegarde sont invalides.");
+
     songs=imported.map(s=>({
       id:s.id,
       title:s.title.trim(),
@@ -209,8 +325,14 @@ $("importFile").onchange=async e=>{
     }));
 
     save();
+    for(const song of songs)await removeRecording(song.id).catch(()=>{});
+    for(const audio of importedRecordings){
+      const binary=atob(audio.data),bytes=new Uint8Array(binary.length);
+      for(let i=0;i<binary.length;i++)bytes[i]=binary.charCodeAt(i);
+      await putRecording(audio.songId,new Blob([bytes],{type:audio.type}));
+    }
     render();
-    alert("Bibliothèque restaurée avec succès !");
+    alert("Bibliothèque et enregistrements restaurés avec succès !");
 
   }catch(err){
     songs=previousSongs;
