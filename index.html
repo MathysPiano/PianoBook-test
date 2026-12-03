@@ -395,20 +395,23 @@ $("importFile").onchange=async e=>{
 const AI_DRAFT_KEY="pianobook_ai_import_draft_v1";
 let aiDraft=null;
 function aiParseText(raw){
- const lines=raw.split(/\\r?\\n/).map(x=>x.trim()).filter(Boolean);
+ const lines=raw.replace(/\r\n?/g,"\n").split("\n").map(x=>x.trim()).filter(Boolean);
  const result=[];
  const hearts={"❤️":"mastered","🩷":"learned","🧡":"learning","💙":"want"};
  for(const line of lines){
-  if(/^([•*-]|\\d+[.)])\\s*$/.test(line))continue;
   let status="want",clean=line;
-  for(const [heart,value] of Object.entries(hearts)){if(clean.includes(heart)){status=value;clean=clean.replaceAll(heart," ");break}}
+  for(const [heart,value] of Object.entries(hearts)){
+   if(clean.includes(heart)){status=value;clean=clean.replaceAll(heart," ");}
+  }
   const parts=[];
-  const flags=clean.match(/(?:^|[\\s([{])([PM])(?:[\\s)\\]}]|$)/gi)||[];
-  flags.forEach(flag=>{const p=flag.toUpperCase().includes("P")?"P":"M";if(!parts.includes(p))parts.push(p)});
-  clean=clean.replace(/\\b[PM]\\b/gi," ").replace(/[\\[\\]{}]/g," ");
+  if(/\bP\b/i.test(clean))parts.push("P");
+  if(/\bM\b/i.test(clean))parts.push("M");
+  clean=clean.replace(/\b[PM]\b/gi," ");
   let chords="";
-  clean=clean.replace(/\\(([^)]*)\\)/g,(_,inside)=>{if(!chords)chords=inside.trim();else chords+="\\n"+inside.trim();return " "});
-  clean=clean.replace(/[❤️🩷🧡💙]/gu," ").replace(/\\s+/g," ").trim().replace(/^[•*-]\\s*/,"").replace(/^\\d+[.)]\\s*/,"");
+  clean=clean.replace(/\(([^)]*)\)/g,(_,inside)=>{chords=chords?chords+"\n"+inside.trim():inside.trim();return " "});
+  clean=clean.replace(/[❤️🩷🧡💙]/gu," ")
+   .replace(/^\s*(?:[-•*]|\d+[.)])\s*/,"")
+   .replace(/\s+/g," ").trim();
   if(!clean)continue;
   result.push({title:clean,status,parts,chords,notes:""});
  }
