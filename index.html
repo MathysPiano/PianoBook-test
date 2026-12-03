@@ -72,6 +72,10 @@ Saint oh éternel 💙"></textarea>
    <div id="aiSongList" class="ai-list"></div>
    <button class="primary" type="button" id="aiAddAll" style="width:100%;margin-top:16px">Tout ajouter à ma bibliothèque</button>
   </section>
+  <div style="margin-top:22px;padding-top:16px;border-top:1px solid var(--line);text-align:center">
+   <p class="ai-intro" style="margin:0 0 10px">Tu préfères remplir ta bibliothèque toi-même ? Aucun souci, tu peux aussi ajouter tes chants un par un.</p>
+   <button class="secondary" type="button" id="startManualBtn" style="width:100%">Commencer manuellement</button>
+  </div>
  </div>
 </section>
 <main id="catalogueView">
@@ -583,6 +587,10 @@ if(isFirstVisit){
 $("aiTab").onclick=()=>{
  $("catalogueView").hidden=true;$("assistantView").hidden=false;$("addBtn").style.display="none";
  $("aiTab").classList.add("active");$("catalogueTab").classList.remove("active");
+};
+$("startManualBtn").onclick=()=>{
+ $("assistantView").hidden=true;$("catalogueView").hidden=false; $("addBtn").style.display="";
+ $("catalogueTab").classList.add("active");$("aiTab").classList.remove("active");
 };
 $("catalogueTab").onclick=()=>{
  $("assistantView").hidden=true;$("catalogueView").hidden=false;$("addBtn").style.display="";
