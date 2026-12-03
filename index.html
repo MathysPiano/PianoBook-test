@@ -407,26 +407,14 @@ $("importFile").onchange=async e=>{
 let aiOcrBusy=false;
 async function aiLoadScript(){
  if(window.Tesseract)return;
- const sources=[
-  "https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js",
-  "https://unpkg.com/tesseract.js@5/dist/tesseract.min.js"
- ];
- let lastError=null;
- for(const src of sources){
-  try{
-   await new Promise((resolve,reject)=>{
-    const script=document.createElement("script");
-    const timeout=setTimeout(()=>{script.remove();reject(new Error("Délai dépassé pour "+new URL(src).hostname));},20000);
-    script.src=src;
-    script.onload=()=>{clearTimeout(timeout);resolve();};
-    script.onerror=()=>{clearTimeout(timeout);script.remove();reject(new Error("Chargement refusé depuis "+new URL(src).hostname));};
-    document.head.appendChild(script);
-   });
-   if(window.Tesseract)return;
-   throw new Error("Le moteur OCR n'a pas été initialisé.");
-  }catch(error){lastError=error;}
- }
- throw new Error("Impossible de télécharger le moteur OCR depuis les deux hébergeurs. Réessaie dans quelques instants. Détail : "+(lastError?.message||"chargement indisponible"));
+ await new Promise((resolve,reject)=>{
+  const script=document.createElement("script");
+  script.src="./vendor/tesseract/tesseract.min.js";
+  script.onload=resolve;
+  script.onerror=()=>reject(new Error("Le moteur OCR local est introuvable. Recharge la page dans quelques instants."));
+  document.head.appendChild(script);
+ });
+ if(!window.Tesseract)throw new Error("Le moteur OCR local ne s'est pas initialisé.");
 }
 function aiColorEmojiForLine(canvas,line){
  const ctx=canvas.getContext("2d",{willReadFrequently:true});
@@ -488,7 +476,7 @@ $("aiFiles").addEventListener("change",async()=>{
  try{
   $("aiStatus").textContent="Chargement du moteur de lecture…";
   await aiLoadScript();
-  worker=await Tesseract.createWorker("fra+eng",1,{logger:m=>{if(m.status==="recognizing text")$("aiStatus").textContent="Reconnaissance du texte : "+Math.round((m.progress||0)*100)+" %…";}});
+  worker=await Tesseract.createWorker("fra+eng",1,{workerPath:"./vendor/tesseract/worker.min.js",langPath:"./vendor/tesseract/lang",corePath:"./vendor/tesseract",logger:m=>{if(m.status==="recognizing text")$("aiStatus").textContent="Reconnaissance du texte : "+Math.round((m.progress||0)*100)+" %…";}});
   const failures=[];
   for(let i=0;i<files.length;i++){
    const file=files[i];$("aiStatus").textContent="Lecture du document "+(i+1)+" sur "+files.length+" : "+file.name;
