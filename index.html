@@ -390,7 +390,8 @@ $("importFile").onchange=async e=>{
 
   }catch(err){
     songs=previousSongs;
-    alert("Restauration impossible : "+err.message);
+    try{save()}catch(rollbackError){}
+    alert("Restauration impossible : "+err.message+"\\nTa bibliothèque précédente a été rétablie si le stockage le permet.");
   }finally{
     e.target.value="";
   }
