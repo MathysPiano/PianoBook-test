@@ -50,5 +50,6 @@ jobs:
             echo "OCR assets already current"
           else
             git commit -m "Add locally hosted OCR engine assets"
+            git pull --rebase origin main
             git push
           fi
