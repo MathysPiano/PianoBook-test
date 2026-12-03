@@ -547,6 +547,17 @@ $("aiAddAll").onclick=()=>{
  $("catalogueTab").classList.add("active");$("aiTab").classList.remove("active");
 };
 aiShowDraftPrompt();
+// Première visite : proposer directement l'Assistant IA aux nouveaux utilisateurs.
+// Les bibliothèques existantes ne sont ni modifiées ni réinitialisées.
+const isFirstVisit=localStorage.getItem("pianobook_songs")===null && localStorage.getItem("pianobook_welcome_seen")!=="1";
+if(isFirstVisit){
+ localStorage.setItem("pianobook_welcome_seen","1");
+ $("catalogueView").hidden=true;
+ $("assistantView").hidden=false;
+ $("addBtn").style.display="none";
+ $("aiTab").classList.add("active");
+ $("catalogueTab").classList.remove("active");
+}
 $("aiTab").onclick=()=>{
  $("catalogueView").hidden=true;$("assistantView").hidden=false;$("addBtn").style.display="none";
  $("aiTab").classList.add("active");$("catalogueTab").classList.remove("active");
