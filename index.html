@@ -1,94 +1,11 @@
 <!doctype html>
 <html lang="fr">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#111116"><meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="PianoBook">
-<link rel="manifest" href="manifest.json"><link rel="icon" href="icon.svg" type="image/svg+xml">
-<title>PianoBook</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#100e17">
+<title>PianoBook — Prototype 2.0</title>
 <style>
-:root{color-scheme:dark;--bg:#101015;--panel:#1a1a22;--panel2:#22222c;--muted:#a4a4b4;--text:#f7f7fb;--accent:#b9a2ff;--line:#333340}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
-header{padding:24px 18px 14px;position:sticky;top:0;background:#101015ed;backdrop-filter:blur(16px);z-index:3;border-bottom:1px solid var(--line)}
-h1{font-size:27px;margin:0 0 4px;letter-spacing:-.7px}.sub{color:var(--muted);font-size:13px}
-main{max-width:760px;margin:auto;padding:16px 15px 100px}
-.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0 16px}
-.stat{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 6px;text-align:center}.stat b{display:block;font-size:19px}.stat span{font-size:11px;color:var(--muted)}
-.search{width:100%;background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:13px;padding:14px;font-size:16px;outline:none}
-.filters{display:flex;gap:7px;overflow:auto;padding:12px 0 15px}.filter{white-space:nowrap;border:1px solid var(--line);background:var(--panel);color:var(--text);padding:9px 12px;border-radius:20px;font-size:13px}.filter.active{background:#3a3155;border-color:#8870c7}
-.song{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px;margin:9px 0;display:flex;gap:11px;align-items:flex-start}
-.emoji{font-size:22px;line-height:1.2}.songbody{min-width:0;flex:1}.songtitle{font-weight:650;line-height:1.35;overflow-wrap:anywhere}.meta{font-size:12px;color:var(--muted);margin-top:5px}.chord{font-size:12px;color:#c9b9ff;margin-top:7px;white-space:pre-wrap;overflow-wrap:anywhere}
-button{cursor:pointer}.open{border:0;background:var(--panel2);color:var(--text);border-radius:10px;padding:8px 10px;font-size:12px}
-.fab{position:fixed;right:20px;bottom:22px;border:0;border-radius:30px;background:var(--accent);color:#171321;font-weight:750;padding:15px 20px;box-shadow:0 8px 30px #0008;font-size:15px}
-dialog{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:20px;width:min(92vw,520px);max-height:88vh;padding:20px;overflow:auto}dialog::backdrop{background:#000a}
-label{display:block;color:var(--muted);font-size:13px;margin:14px 0 6px}input,textarea,select{width:100%;background:#111118;color:var(--text);border:1px solid var(--line);border-radius:11px;padding:12px;font:inherit}textarea{min-height:90px;resize:vertical}
-.row{display:flex;gap:8px;flex-wrap:wrap}.choice{display:flex;align-items:center;gap:7px;background:var(--panel2);border:1px solid var(--line);padding:10px 12px;border-radius:11px;font-size:14px}.choice input{width:auto;accent-color:var(--accent)}
-.actions{display:flex;gap:8px;margin-top:20px}.primary,.secondary,.danger{border:0;border-radius:12px;padding:12px 15px;font-weight:650}.primary{background:var(--accent);color:#171321;flex:1}.secondary{background:var(--panel2);color:var(--text)}.danger{background:#49272d;color:#ffc4ca}
-.empty{text-align:center;color:var(--muted);padding:35px 10px}
-.smallnote{color:var(--muted);font-size:12px;line-height:1.45;margin-top:18px}
-
-/* Assistant IA */
-#assistantView{max-width:760px;margin:auto;padding:18px 15px 40px}
-.ai-panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px;margin-bottom:14px}
-.ai-intro{color:var(--muted);font-size:14px;line-height:1.55}
-.ai-text{min-height:145px}
-
-.ai-list{display:grid;gap:10px;margin-top:14px}
-.ai-song{background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:13px}
-.ai-song summary{font-weight:700;cursor:pointer}
-.ai-song label{margin-top:10px}
-.ai-song .row{margin-top:8px}
-.ai-song input[type=checkbox]{width:auto}
-.ai-tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
-.ai-tools button{flex:1}
-.ai-status{font-size:13px;color:var(--muted);margin-top:10px;line-height:1.45}
-.ai-hidden{display:none!important}
-</style></head>
-<body>
-<header><h1>🎹 PianoBook</h1><div class="sub">Ta bibliothèque de chants au piano</div><nav class="topnav"><button type="button" id="catalogueTab" class="active">📚 Bibliothèque</button><button type="button" id="aiTab">✨ Assistant IA</button></nav></header>
-<section id="assistantView" hidden>
- <div class="ai-panel">
-  <h2 style="margin:2px 0 8px">✨ Assistant IA</h2>
-  <p class="ai-intro">Prépare l’ajout de plusieurs chants dans ta bibliothèque. L’assistant pourra lire tes notes, repérer les titres, les cœurs de progression, les parties P/M et les suites de notes.</p><p class="smallnote">Bienvenue sur PianoBook ! Ta bibliothèque et tes enregistrements restent sur cet appareil : ils ne sont pas synchronisés avec d’autres appareils. Pense à exporter régulièrement une sauvegarde et à la conserver en lieu sûr.</p>
-  <label for="aiText">1. Colle tes notes ou ta liste de chants</label>
-  <textarea class="ai-text" id="aiText" placeholder="Exemple :
-Esprit de Dieu règne ❤️ (6-5-4-2-3-4-5-6) P M
-Tu sais satisfaire 🩷 M
-Saint oh éternel 💙"></textarea>
-  <div class="ai-tools"><button class="primary" type="button" id="aiAnalyze">Analyser le texte</button><button class="secondary" type="button" id="aiClear">Effacer</button></div>
-  <div id="aiStatus" class="ai-status" aria-live="polite">Colle simplement ta liste de chants, avec un chant par ligne, puis lance l’analyse.</div>
-  <section id="aiResults" class="ai-hidden">
-   <h3 id="aiResultTitle">Chants détectés</h3>
-   <div class="ai-status">Ouvre chaque chant pour vérifier ou corriger les informations avant l’ajout.</div>
-   <input class="search" id="aiSearch" type="search" placeholder="🔎 Rechercher un chant détecté…" autocomplete="off" style="margin-top:12px">
-   <div id="aiSearchCount" class="ai-status" aria-live="polite"></div>
-   <div id="aiSongList" class="ai-list"></div>
-   <button class="primary" type="button" id="aiAddAll" style="width:100%;margin-top:16px">Tout ajouter à ma bibliothèque</button>
-  </section>
-  <div style="margin-top:22px;padding-top:16px;border-top:1px solid var(--line);text-align:center">
-   <p class="ai-intro" style="margin:0 0 10px">Tu préfères remplir ta bibliothèque toi-même ? Aucun souci, tu peux aussi ajouter tes chants un par un.</p>
-   <button class="secondary" type="button" id="startManualBtn" style="width:100%">Commencer manuellement</button>
-  </div>
- </div>
-</section>
-<main id="catalogueView">
- <div class="stats" id="stats"></div>
- <input class="search" id="search" placeholder="🔎 Rechercher un chant…" autocomplete="off">
- <div class="filters" id="filters"></div>
- <section id="list"></section>
- <div class="row" style="margin:14px 0">
-  <button class="secondary" id="exportBtn" type="button">📤 Exporter ma bibliothèque</button>
-  <button class="secondary" id="importBtn" type="button">📥 Restaurer une sauvegarde</button>
-  <button class="secondary" id="importSongBtn" type="button">🎵 Importer un chant</button>
-  <input type="file" id="importFile" accept=".json,application/json" hidden>
-  <input type="file" id="importSongFile" accept=".json,application/json" hidden>
-</div>
-<div class="smallnote">Tes modifications sont sauvegardées sur cet appareil. Pense à conserver une sauvegarde exportée.</div>
-<div class="smallnote" style="text-align:center">PianoBook v3.10</div></main>
-
-<style>
-
 :root{color-scheme:dark;--bg:#100e17;--panel:#1a1724;--panel2:#242031;--line:#342d43;--text:#f7f4ff;--muted:#a9a1b8;--accent:#b9a2ff;--accent2:#8d70e8;--green:#9de5c0}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#34264f 0,transparent 48%),var(--bg);color:var(--text);font:15px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;min-height:100vh}
 button{font:inherit;cursor:pointer} .app{max-width:760px;margin:auto;min-height:100vh;padding-bottom:100px} .app:has(#piano.active){max-width:1120px} .app:has(#piano.active) main{padding-left:28px;padding-right:28px}
@@ -143,278 +60,121 @@ h2{font-size:27px;letter-spacing:-.8px;margin:7px 0 5px}.muted{color:var(--muted
 @media(max-width:650px){.app:has(#piano.active) main{padding-left:12px;padding-right:12px}.piano-shell{padding:12px}.keyboard{height:270px}.piano-toolbar{align-items:flex-start;flex-direction:column}.octave-controls{flex-wrap:wrap}.instrument-selector{width:100%}.instrument-btn{flex:1;padding:10px 8px}}
 
 .profile-card{padding:20px;border:1px solid var(--line);background:var(--panel);border-radius:19px;margin-top:16px}.profile-row{display:flex;justify-content:space-between;padding:13px 0;border-bottom:1px solid var(--line);font-size:13px}.profile-row:last-child{border:0}
-.bottom-nav{position:fixed;bottom:0;left:0;right:0;z-index:5;background:#15121df0;backdrop-filter:blur(20px);border-top:1px solid var(--line);padding:9px 8px calc(9px + env(safe-area-inset-bottom));display:flex;justify-content:center}
+nav{position:fixed;bottom:0;left:0;right:0;z-index:5;background:#15121df0;backdrop-filter:blur(20px);border-top:1px solid var(--line);padding:9px 8px calc(9px + env(safe-area-inset-bottom));display:flex;justify-content:center}
 .nav-inner{width:min(100%,650px);display:grid;grid-template-columns:repeat(5,1fr);gap:3px}.nav-btn{border:0;background:transparent;color:#8f879e;border-radius:13px;padding:7px 2px 5px;font-size:10px;display:flex;flex-direction:column;align-items:center;gap:4px;transition:color .2s,background .2s}.nav-btn .nav-ico{font-size:20px}.nav-btn.active{color:var(--accent);background:#302641}
 .toast{position:fixed;top:12px;left:50%;transform:translate(-50%,-20px);opacity:0;pointer-events:none;background:#302641;border:1px solid #574675;color:#f4efff;padding:10px 15px;border-radius:20px;font-size:12px;transition:.25s;z-index:10}.toast.show{opacity:1;transform:translate(-50%,0)}
 @media(min-width:650px){main{padding-left:24px;padding-right:24px}.hero{padding:30px}.nav-btn{font-size:11px}.stats{gap:13px}}
-
-:root{--bg:#100e17;--panel:#1a1724;--panel2:#242031;--line:#342d43;--text:#f7f4ff;--muted:#a9a1b8;--accent:#b9a2ff}
-body{background:radial-gradient(ellipse at 50% -20%,#34264f 0,transparent 48%),var(--bg);color:var(--text)}
-header{display:block;padding:24px 18px 14px;position:sticky;top:0;background:#100e17ed;backdrop-filter:blur(16px);z-index:3;border-bottom:1px solid var(--line)}
-.topnav{display:flex;gap:8px;margin-top:14px}
-.topnav button{border:1px solid var(--line);border-radius:11px;background:var(--panel);color:var(--muted);padding:9px 12px}
-.topnav button.active{background:#382b50;border-color:#8066b6;color:#eee5ff}
-.stats{grid-template-columns:repeat(4,1fr)}
-.song{align-items:flex-start}
-.bottom-nav{position:fixed;bottom:0;left:0;right:0;z-index:8;background:#15121df0;backdrop-filter:blur(20px);border-top:1px solid var(--line);padding:9px 8px calc(9px + env(safe-area-inset-bottom));display:flex;justify-content:center}
-.bottom-nav .nav-inner{width:min(100%,650px);display:grid;grid-template-columns:repeat(5,1fr);gap:3px}
-.bottom-nav .nav-btn{border:0;background:transparent;color:#8f879e;border-radius:13px;padding:7px 2px 5px;font-size:10px;display:flex;flex-direction:column;align-items:center;gap:4px}
-.bottom-nav .nav-btn .nav-ico{font-size:20px}
-.bottom-nav .nav-btn.active{color:var(--accent);background:#302641}
-.page-view{max-width:760px;margin:auto;padding:18px 15px 110px}
-#pianoView{max-width:1120px}
-.tool-panel{max-width:760px;margin:18px auto;padding:18px;border:1px solid var(--line);border-radius:20px;background:var(--panel)}
-#homeView{max-width:760px;margin:auto;padding:18px 15px 110px}
-.home-hero{padding:24px;border:1px solid #4a3b61;border-radius:24px;background:linear-gradient(135deg,#302443,#1b1726 72%);margin:10px 0 20px}
-.home-hero p{color:#c6bdd5;line-height:1.5}
-.home-actions{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:18px}
-.home-actions button{border:1px solid var(--line);background:var(--panel);color:var(--text);border-radius:16px;padding:16px;text-align:left}
-.home-actions strong{display:block;margin-top:7px}.home-actions small{color:var(--muted)}
-[hidden]{display:none!important}
-#assistantView{padding-bottom:110px}
-#pianoView .piano-shell{margin-top:8px}
-#toolsView{padding-bottom:110px}
-@media(max-width:420px){.stats{grid-template-columns:repeat(2,1fr)}.home-actions{grid-template-columns:1fr}}
 </style>
-<section id="homeView" class="page-view">
- <div class="eyebrow">Bienvenue sur PianoBook</div>
- <div class="home-hero"><h2>Ton espace musical.</h2><p>Retrouve tes chants, suis ta progression et travaille ton piano au même endroit.</p><button class="primary" type="button" onclick="go('songs')">Ouvrir ma bibliothèque</button></div>
- <div class="section-head"><h3>Accès rapide</h3></div>
- <div class="home-actions">
-  <button type="button" onclick="go('songs')"><span class="ico">♫</span><strong>Mes morceaux</strong><small>Retrouver et organiser mes chants</small></button>
-  <button type="button" onclick="go('assistant')"><span class="ico">✨</span><strong>Assistant IA</strong><small>Importer une liste de chants</small></button>
-  <button type="button" onclick="go('piano')"><span class="ico">🎹</span><strong>Piano virtuel</strong><small>Jouer et travailler les notes</small></button>
-  <button type="button" onclick="go('tools')"><span class="ico">◈</span><strong>Outils</strong><small>Métronome et transposition</small></button>
- </div>
+<style>
+:root{color-scheme:dark;--bg:#101015;--panel:#1a1a22;--panel2:#22222c;--muted:#a4a4b4;--text:#f7f7fb;--accent:#b9a2ff;--line:#333340}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+header{padding:24px 18px 14px;position:sticky;top:0;background:#101015ed;backdrop-filter:blur(16px);z-index:3;border-bottom:1px solid var(--line)}
+h1{font-size:27px;margin:0 0 4px;letter-spacing:-.7px}.sub{color:var(--muted);font-size:13px}
+main{max-width:760px;margin:auto;padding:16px 15px 100px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0 16px}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 6px;text-align:center}.stat b{display:block;font-size:19px}.stat span{font-size:11px;color:var(--muted)}
+.search{width:100%;background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:13px;padding:14px;font-size:16px;outline:none}
+.filters{display:flex;gap:7px;overflow:auto;padding:12px 0 15px}.filter{white-space:nowrap;border:1px solid var(--line);background:var(--panel);color:var(--text);padding:9px 12px;border-radius:20px;font-size:13px}.filter.active{background:#3a3155;border-color:#8870c7}
+.song{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px;margin:9px 0;display:flex;gap:11px;align-items:flex-start}
+.emoji{font-size:22px;line-height:1.2}.songbody{min-width:0;flex:1}.songtitle{font-weight:650;line-height:1.35;overflow-wrap:anywhere}.meta{font-size:12px;color:var(--muted);margin-top:5px}.chord{font-size:12px;color:#c9b9ff;margin-top:7px;white-space:pre-wrap;overflow-wrap:anywhere}
+button{cursor:pointer}.open{border:0;background:var(--panel2);color:var(--text);border-radius:10px;padding:8px 10px;font-size:12px}
+.fab{position:fixed;right:20px;bottom:22px;border:0;border-radius:30px;background:var(--accent);color:#171321;font-weight:750;padding:15px 20px;box-shadow:0 8px 30px #0008;font-size:15px}
+dialog{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:20px;width:min(92vw,520px);max-height:88vh;padding:20px;overflow:auto}dialog::backdrop{background:#000a}
+label{display:block;color:var(--muted);font-size:13px;margin:14px 0 6px}input,textarea,select{width:100%;background:#111118;color:var(--text);border:1px solid var(--line);border-radius:11px;padding:12px;font:inherit}textarea{min-height:90px;resize:vertical}
+.row{display:flex;gap:8px;flex-wrap:wrap}.choice{display:flex;align-items:center;gap:7px;background:var(--panel2);border:1px solid var(--line);padding:10px 12px;border-radius:11px;font-size:14px}.choice input{width:auto;accent-color:var(--accent)}
+.actions{display:flex;gap:8px;margin-top:20px}.primary,.secondary,.danger{border:0;border-radius:12px;padding:12px 15px;font-weight:650}.primary{background:var(--accent);color:#171321;flex:1}.secondary{background:var(--panel2);color:var(--text)}.danger{background:#49272d;color:#ffc4ca}
+.empty{text-align:center;color:var(--muted);padding:35px 10px}
+.smallnote{color:var(--muted);font-size:12px;line-height:1.45;margin-top:18px}
+
+/* Assistant IA */
+#assistantView{max-width:760px;margin:auto;padding:18px 15px 40px}
+.ai-panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px;margin-bottom:14px}
+.ai-intro{color:var(--muted);font-size:14px;line-height:1.55}
+.ai-text{min-height:145px}
+
+.ai-list{display:grid;gap:10px;margin-top:14px}
+.ai-song{background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:13px}
+.ai-song summary{font-weight:700;cursor:pointer}
+.ai-song label{margin-top:10px}
+.ai-song .row{margin-top:8px}
+.ai-song input[type=checkbox]{width:auto}
+.ai-tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.ai-tools button{flex:1}
+.ai-status{font-size:13px;color:var(--muted);margin-top:10px;line-height:1.45}
+.ai-hidden{display:none!important}
+</style><style>
+#catalogueView{max-width:none;margin:0;padding:0;background:transparent}
+#catalogueView .stats{grid-template-columns:repeat(4,1fr)}
+#catalogueView[hidden],#assistantView[hidden]{display:none!important}
+#assistantView{max-width:none;margin:0;padding:0}
+#assistantView .ai-panel{margin-top:14px;background:var(--panel);border-color:var(--line)}
+#assistantView .ai-intro,#assistantView .ai-status{color:var(--muted)}
+#assistantView .ai-tools{display:flex;gap:8px;flex-wrap:wrap}
+#assistantView .ai-tools button{flex:1}
+.fab{position:static;display:block;margin:16px 0 0;width:100%;box-shadow:none}
+@media(max-width:420px){#catalogueView .stats{grid-template-columns:repeat(2,1fr)}}
+.topnav{display:none}
+</style></head>
+<body>
+<div class="app">
+<header><div class="brand"><div class="logo">♫</div><div><h1>PianoBook</h1><div class="tagline">Ton univers musical</div></div></div><div class="avatar">M</div></header>
+<main>
+<section class="view active" id="home">
+<div class="eyebrow">Bienvenue dans ton espace</div><h2>Fais vivre ta musique.</h2><p class="muted">Retrouve tes morceaux, suis tes progrès et accède à tes outils en un seul endroit.</p>
+<div class="hero"><div class="eyebrow">Ton carnet musical</div><h2>Chaque morceau compte.</h2><p>Continue ton apprentissage et fais évoluer ton répertoire à ton rythme.</p><button class="primary" onclick="go('songs')">Voir mes morceaux&nbsp; →</button></div>
+<div class="section-head"><h3>Mon répertoire</h3><button class="text-button" onclick="go('songs')">Tout voir</button></div>
+<div class="stats" id="homeStats"></div><div class="section-head"><h3>Ajoutés récemment</h3><button class="text-button" onclick="go('songs')">Tout voir</button></div><div id="homeRecent"></div>
+<div class="section-head"><h3>Accès rapide</h3></div>
+<div class="quick"><button onclick="go('metronome')"><span class="ico">⏱️</span><strong>Métronome</strong><small>Garder le tempo</small></button><button onclick="go('piano')"><span class="ico">🎹</span><strong>Piano virtuel</strong><small>Bientôt disponible</small></button></div>
 </section>
-<section id="pianoView" class="page-view"><div class="eyebrow">PianoBook Studio</div><h2>Ton piano virtuel</h2><p class="muted">Joue directement depuis ton appareil et explore les notes à ton rythme.</p><div class="piano-transpose"><div class="piano-transpose-heading"><strong>🎼 Transposer le piano</strong><span>Ex. Ré♯ → Do</span></div><div class="piano-transpose-fields"><label>Note de départ<select id="pianoTransposeFrom" onchange="updatePianoTranspose()"><option value="0">Do</option><option value="1">Do♯ / Ré♭</option><option value="2">Ré</option><option value="3" selected>Ré♯ / Mi♭</option><option value="4">Mi</option><option value="5">Fa</option><option value="6">Fa♯ / Sol♭</option><option value="7">Sol</option><option value="8">Sol♯ / La♭</option><option value="9">La</option><option value="10">La♯ / Si♭</option><option value="11">Si</option></select></label><span class="transpose-arrow">→</span><label>À transposer en<select id="pianoTransposeTo" onchange="updatePianoTranspose()"><option value="0" selected>Do</option><option value="1">Do♯ / Ré♭</option><option value="2">Ré</option><option value="3">Ré♯ / Mi♭</option><option value="4">Mi</option><option value="5">Fa</option><option value="6">Fa♯ / Sol♭</option><option value="7">Sol</option><option value="8">Sol♯ / La♭</option><option value="9">La</option><option value="10">La♯ / Si♭</option><option value="11">Si</option></select></label></div><p id="pianoTransposeInfo">Ré♯ devient Do : toutes les notes jouées sont décalées de 3 demi-tons vers le bas.</p></div><div class="piano-toolbar"><div class="instrument-selector" role="group" aria-label="Choisir le son"><button class="instrument-btn active" data-instrument="piano" onclick="setInstrument(&quot;piano&quot;)">🎹 Concert Grand</button><button class="instrument-btn" data-instrument="pad" onclick="setInstrument(&quot;pad&quot;)">🌌 Pad</button><button class="instrument-btn" data-instrument="strings" onclick="setInstrument(&quot;strings&quot;)">🎻 Strings</button></div><div class="octave-controls"><button onclick="shiftOctave(-1)" aria-label="Octave précédente">←</button><span class="octave-label" id="octaveLabel">Do 3 — Do 5</span><button onclick="shiftOctave(1)" aria-label="Octave suivante">→</button></div><div class="octave-controls"><span class="octave-label" id="zoomLabel">2 octaves</span><button onclick="zoomPiano(1)" aria-label="Dézoomer pour afficher plus d’octaves">−</button><button onclick="zoomPiano(-1)" aria-label="Zoomer pour afficher moins d’octaves">+</button></div><button class="piano-action" onclick="toggleSustain()" id="sustainBtn" aria-pressed="false">🦶 Pédale : OFF</button></div><div class="piano-shell"><div class="piano-scroll"><div class="keyboard" id="keyboard" aria-label="Clavier de piano interactif"></div></div><div class="piano-status"><span>Note jouée</span><strong id="noteDisplay">—</strong></div><div class="piano-actions"><button class="piano-action" onclick="playTestChord()">Tester un accord</button><button class="piano-action" onclick="stopAllNotes()">Tout arrêter</button></div></div><p class="piano-hint">Concert Grand : son modélisé avec plusieurs harmoniques, une attaque de marteau, une résonance stéréo et une décroissance naturelle. Ce n’est pas un échantillon Yamaha original. Maintiens les touches pour prolonger les notes. Sur ordinateur, utilise A à K.</p></section>
-<section id="toolsView" class="page-view">
- <div class="eyebrow">Boîte à outils</div><h2>Outils du pianiste</h2><p class="muted">Les essentiels pour accompagner ta pratique.</p>
- <section class="tool-panel" id="songTransposer"><div class="eyebrow">Outil pour tes chants</div><h2>Transposer un chant</h2><p class="muted">Colle les paroles avec les accords. Choisis la tonalité de départ et celle que tu veux obtenir : PianoBook transpose les accords en gardant leur structure.</p><div class="transposer"><div class="transpose-fields"><div><label for="songSourceKey">Tonalité actuelle</label><select id="songSourceKey"><option value="0">Do</option><option value="1">Do♯ / Ré♭</option><option value="2">Ré</option><option value="3">Ré♯ / Mi♭</option><option value="4">Mi</option><option value="5">Fa</option><option value="6">Fa♯ / Sol♭</option><option value="7">Sol</option><option value="8">Sol♯ / La♭</option><option value="9">La</option><option value="10">La♯ / Si♭</option><option value="11">Si</option></select></div><div><label for="songTargetKey">Nouvelle tonalité</label><select id="songTargetKey"><option value="0" selected>Do</option><option value="1">Do♯ / Ré♭</option><option value="2">Ré</option><option value="3">Ré♯ / Mi♭</option><option value="4">Mi</option><option value="5">Fa</option><option value="6">Fa♯ / Sol♭</option><option value="7">Sol</option><option value="8">Sol♯ / La♭</option><option value="9">La</option><option value="10">La♯ / Si♭</option><option value="11">Si</option></select></div></div><label for="songInput">Ton chant avec les accords</label><textarea id="songInput" rows="8" placeholder="Couplet : Ré – La – Si mineur – Sol&#10;&#10;Tu peux aussi écrire les accords entre crochets : [Ré] [La] [Sim] [Sol]&#10;&#10;Colle ici les paroles et les accords de ton chant…"></textarea><button class="piano-action" style="width:100%;margin-top:12px" onclick="transposeSong()">🎼 Transposer le chant</button><div class="scale-result target" style="margin-top:16px"><small>TON CHANT TRANSposé</small><textarea id="songOutput" rows="8" readonly placeholder="Le chant transposé apparaîtra ici…"></textarea><button class="piano-action secondary" style="width:100%;margin-top:10px" onclick="copyTransposedSong()">Copier le chant transposé</button></div><p class="transpose-explain" id="songTransposeExplain">Exemple : Ré → Do, La → Sol, Si mineur → La mineur, Sol → Fa.</p></div></section>
- <section class="tool-panel" id="metronomePanel"><div class="eyebrow">Outil de pratique</div><h2>Métronome</h2><p class="muted">Trouve ton tempo et garde un rythme régulier.</p><div class="metronome"><div class="beat-row" id="beats"><i class="beat on"></i><i class="beat"></i><i class="beat"></i><i class="beat"></i></div><div class="bpm" id="bpm">80</div><div class="bpm-label">BATTEMENTS / MIN</div><div class="tempo-row"><button class="round" onclick="changeTempo(-1)" aria-label="Diminuer">−</button><button class="round" onclick="changeTempo(1)" aria-label="Augmenter">+</button></div><input class="tempo-range" id="tempo" type="range" min="40" max="220" value="80" oninput="setTempo(this.value)"><div class="settings">Mesure <select id="meter" onchange="setMeter(this.value)"><option value="2">2/4</option><option value="3">3/4</option><option value="4" selected>4/4</option><option value="6">6/8</option></select></div><button class="start" id="toggle" onclick="toggleMetro()">DÉMARRER</button></div><p class="muted" style="font-size:12px;text-align:center;margin-top:13px">Astuce : commence lentement, puis augmente progressivement le tempo.</p></section>
-</section>
-<section id="profileView" class="page-view">
- <div class="eyebrow">Espace personnel</div><h2>Mon profil</h2><p class="muted">Tes préférences, tes sauvegardes et ton évolution musicale.</p>
- <div class="profile-card">
-  <div class="profile-row"><span>Thème</span><strong>Dark violet</strong></div>
-  <div class="profile-row"><span>Bibliothèque</span><strong>Stockage local</strong></div>
-  <div class="profile-row"><span>Partage de chants</span><strong>Liens de 30 jours</strong></div>
-  <div class="profile-row"><span>Assistant</span><strong>Analyse locale de texte</strong></div>
+<section class="view" id="songs"><div class="eyebrow">Ta bibliothèque</div><h2>Mes morceaux</h2><p class="muted">Ton répertoire complet, avec ta progression et tes notes.</p><div id="catalogueView">
+ <div class="stats" id="stats"></div>
+ <input class="search" id="search" placeholder="🔎 Rechercher un chant…" autocomplete="off">
+ <div class="filters" id="filters"></div>
+ <section id="list"></section>
+ <div class="row" style="margin:14px 0">
+  <button class="secondary" id="exportBtn" type="button">📤 Exporter ma bibliothèque</button>
+  <button class="secondary" id="importBtn" type="button">📥 Restaurer une sauvegarde</button>
+  <button class="secondary" id="importSongBtn" type="button">🎵 Importer un chant</button>
+  <input type="file" id="importFile" accept=".json,application/json" hidden>
+  <input type="file" id="importSongFile" accept=".json,application/json" hidden>
+</div>
+<div class="smallnote">Tes modifications sont sauvegardées sur cet appareil. Pense à conserver une sauvegarde exportée.</div>
+<div class="smallnote" style="text-align:center">PianoBook v3.10</div></div><button class="fab" id="addBtn">＋ Ajouter un chant</button></section>
+<section class="view" id="piano"><div class="eyebrow">PianoBook Studio</div><h2>Ton piano virtuel</h2><p class="muted">Joue directement depuis ton appareil et explore les notes à ton rythme.</p><div class="piano-transpose"><div class="piano-transpose-heading"><strong>🎼 Transposer le piano</strong><span>Ex. Ré♯ → Do</span></div><div class="piano-transpose-fields"><label>Note de départ<select id="pianoTransposeFrom" onchange="updatePianoTranspose()"><option value="0">Do</option><option value="1">Do♯ / Ré♭</option><option value="2">Ré</option><option value="3" selected>Ré♯ / Mi♭</option><option value="4">Mi</option><option value="5">Fa</option><option value="6">Fa♯ / Sol♭</option><option value="7">Sol</option><option value="8">Sol♯ / La♭</option><option value="9">La</option><option value="10">La♯ / Si♭</option><option value="11">Si</option></select></label><span class="transpose-arrow">→</span><label>À transposer en<select id="pianoTransposeTo" onchange="updatePianoTranspose()"><option value="0" selected>Do</option><option value="1">Do♯ / Ré♭</option><option value="2">Ré</option><option value="3">Ré♯ / Mi♭</option><option value="4">Mi</option><option value="5">Fa</option><option value="6">Fa♯ / Sol♭</option><option value="7">Sol</option><option value="8">Sol♯ / La♭</option><option value="9">La</option><option value="10">La♯ / Si♭</option><option value="11">Si</option></select></label></div><p id="pianoTransposeInfo">Ré♯ devient Do : toutes les notes jouées sont décalées de 3 demi-tons vers le bas.</p></div><div class="piano-toolbar"><div class="instrument-selector" role="group" aria-label="Choisir le son"><button class="instrument-btn active" data-instrument="piano" onclick="setInstrument(&quot;piano&quot;)">🎹 Concert Grand</button><button class="instrument-btn" data-instrument="pad" onclick="setInstrument(&quot;pad&quot;)">🌌 Pad</button><button class="instrument-btn" data-instrument="strings" onclick="setInstrument(&quot;strings&quot;)">🎻 Strings</button></div><div class="octave-controls"><button onclick="shiftOctave(-1)" aria-label="Octave précédente">←</button><span class="octave-label" id="octaveLabel">Do 3 — Do 5</span><button onclick="shiftOctave(1)" aria-label="Octave suivante">→</button></div><div class="octave-controls"><span class="octave-label" id="zoomLabel">2 octaves</span><button onclick="zoomPiano(1)" aria-label="Dézoomer pour afficher plus d’octaves">−</button><button onclick="zoomPiano(-1)" aria-label="Zoomer pour afficher moins d’octaves">+</button></div><button class="piano-action" onclick="toggleSustain()" id="sustainBtn" aria-pressed="false">🦶 Pédale : OFF</button></div><div class="piano-shell"><div class="piano-scroll"><div class="keyboard" id="keyboard" aria-label="Clavier de piano interactif"></div></div><div class="piano-status"><span>Note jouée</span><strong id="noteDisplay">—</strong></div><div class="piano-actions"><button class="piano-action" onclick="playTestChord()">Tester un accord</button><button class="piano-action" onclick="stopAllNotes()">Tout arrêter</button></div></div><p class="piano-hint">Concert Grand : son modélisé avec plusieurs harmoniques, une attaque de marteau, une résonance stéréo et une décroissance naturelle. Ce n’est pas un échantillon Yamaha original. Maintiens les touches pour prolonger les notes. Sur ordinateur, utilise A à K.</p></section>
+<section class="view" id="tools"><div class="eyebrow">Boîte à outils</div><h2>Outils du pianiste</h2><p class="muted">Les essentiels pour accompagner ta pratique.</p><div class="tool-grid"><button class="tool-card" onclick="go('metronome')"><span class="ico">⏱️</span><strong>Métronome</strong><small>Régler ton tempo</small></button><button class="tool-card" onclick="go('transposer')"><span class="ico">🎼</span><strong>Transposer un chant</strong><small>Changer la tonalité de tes accords</small></button><button class="tool-card" onclick="toast('Accordeur : fonctionnalité à venir.')"><span class="ico">🎯</span><strong>Accordeur</strong><small>Vérifier une note</small></button><button class="tool-card" onclick="toast('D’autres outils arriveront bientôt.')"><span class="ico">✨</span><strong>À découvrir</strong><small>De nouveaux outils</small></button></div><button class="tool-card" style="width:100%;margin-top:10px" onclick="openAssistant()"><span class="ico">✨</span><strong>Assistant IA</strong><small>Importer une liste de chants et préremplir ta bibliothèque</small></button><div class="section-head"><h3>Assistant de bibliothèque</h3><button class="text-button" onclick="closeAssistant()">Fermer</button></div><section id="assistantView" hidden>
+ <div class="ai-panel">
+  <h2 style="margin:2px 0 8px">✨ Assistant IA</h2>
+  <p class="ai-intro">Colle une liste de chants : l’assistant repère les titres, les statuts, les parties P/M et les suites de notes. L’analyse est effectuée localement à partir du texte fourni.</p><p class="smallnote">Bienvenue sur PianoBook ! Ta bibliothèque et tes enregistrements restent sur cet appareil : ils ne sont pas synchronisés avec d’autres appareils. Pense à exporter régulièrement une sauvegarde et à la conserver en lieu sûr.</p>
+  <label for="aiText">1. Colle tes notes ou ta liste de chants</label>
+  <textarea class="ai-text" id="aiText" placeholder="Exemple :
+Esprit de Dieu règne ❤️ (6-5-4-2-3-4-5-6) P M
+Tu sais satisfaire 🩷 M
+Saint oh éternel 💙"></textarea>
+  <div class="ai-tools"><button class="primary" type="button" id="aiAnalyze">Analyser le texte</button><button class="secondary" type="button" id="aiClear">Effacer</button></div>
+  <div id="aiStatus" class="ai-status" aria-live="polite">Colle simplement ta liste de chants, avec un chant par ligne, puis lance l’analyse.</div>
+  <section id="aiResults" class="ai-hidden">
+   <h3 id="aiResultTitle">Chants détectés</h3>
+   <div class="ai-status">Ouvre chaque chant pour vérifier ou corriger les informations avant l’ajout.</div>
+   <input class="search" id="aiSearch" type="search" placeholder="🔎 Rechercher un chant détecté…" autocomplete="off" style="margin-top:12px">
+   <div id="aiSearchCount" class="ai-status" aria-live="polite"></div>
+   <div id="aiSongList" class="ai-list"></div>
+   <button class="primary" type="button" id="aiAddAll" style="width:100%;margin-top:16px">Tout ajouter à ma bibliothèque</button>
+  </section>
+  <div style="margin-top:22px;padding-top:16px;border-top:1px solid var(--line);text-align:center">
+   <p class="ai-intro" style="margin:0 0 10px">Tu préfères remplir ta bibliothèque toi-même ? Aucun souci, tu peux aussi ajouter tes chants un par un.</p>
+   <button class="secondary" type="button" id="startManualBtn" style="width:100%">Commencer manuellement</button>
+  </div>
  </div>
- <div class="home-actions">
-  <button type="button" onclick="document.getElementById('exportBtn').click()">📤 <strong>Exporter une sauvegarde</strong><small>Bibliothèque et enregistrements</small></button>
-  <button type="button" onclick="document.getElementById('importBtn').click()">📥 <strong>Restaurer une sauvegarde</strong><small>Importer un fichier PianoBook</small></button>
- </div>
-</section>
-<div class="bottom-nav"><div class="nav-inner">
- <button class="nav-btn active" data-page="home" onclick="go('home')"><span class="nav-ico">⌂</span>Accueil</button>
- <button class="nav-btn" data-page="songs" onclick="go('songs')"><span class="nav-ico">♫</span>Morceaux</button>
- <button class="nav-btn" data-page="piano" onclick="go('piano')"><span class="nav-ico">▤</span>Piano</button>
- <button class="nav-btn" data-page="tools" onclick="go('tools')"><span class="nav-ico">◈</span>Outils</button>
- <button class="nav-btn" data-page="profile" onclick="go('profile')"><span class="nav-ico">◎</span>Profil</button>
-</div></div>
+</section></section>
+<section class="view" id="transposer"><div class="eyebrow">Outil pour tes chants</div><h2>Transposer un chant</h2><p class="muted">Colle les paroles avec les accords. Choisis la tonalité de départ et celle que tu veux obtenir : PianoBook transpose les accords en gardant leur structure.</p><div class="transposer"><div class="transpose-fields"><div><label for="songSourceKey">Tonalité actuelle</label><select id="songSourceKey"><option value="0">Do</option><option value="1">Do♯ / Ré♭</option><option value="2">Ré</option><option value="3">Ré♯ / Mi♭</option><option value="4">Mi</option><option value="5">Fa</option><option value="6">Fa♯ / Sol♭</option><option value="7">Sol</option><option value="8">Sol♯ / La♭</option><option value="9">La</option><option value="10">La♯ / Si♭</option><option value="11">Si</option></select></div><div><label for="songTargetKey">Nouvelle tonalité</label><select id="songTargetKey"><option value="0" selected>Do</option><option value="1">Do♯ / Ré♭</option><option value="2">Ré</option><option value="3">Ré♯ / Mi♭</option><option value="4">Mi</option><option value="5">Fa</option><option value="6">Fa♯ / Sol♭</option><option value="7">Sol</option><option value="8">Sol♯ / La♭</option><option value="9">La</option><option value="10">La♯ / Si♭</option><option value="11">Si</option></select></div></div><label for="songInput">Ton chant avec les accords</label><textarea id="songInput" rows="8" placeholder="Couplet : Ré – La – Si mineur – Sol&#10;&#10;Tu peux aussi écrire les accords entre crochets : [Ré] [La] [Sim] [Sol]&#10;&#10;Colle ici les paroles et les accords de ton chant…"></textarea><button class="piano-action" style="width:100%;margin-top:12px" onclick="transposeSong()">🎼 Transposer le chant</button><div class="scale-result target" style="margin-top:16px"><small>TON CHANT TRANSposé</small><textarea id="songOutput" rows="8" readonly placeholder="Le chant transposé apparaîtra ici…"></textarea><button class="piano-action secondary" style="width:100%;margin-top:10px" onclick="copyTransposedSong()">Copier le chant transposé</button></div><p class="transpose-explain" id="songTransposeExplain">Exemple : Ré → Do, La → Sol, Si mineur → La mineur, Sol → Fa.</p></div></section>
+<section class="view" id="metronome"><div class="eyebrow">Outil de pratique</div><h2>Métronome</h2><p class="muted">Trouve ton tempo et garde un rythme régulier.</p><div class="metronome"><div class="beat-row" id="beats"><i class="beat on"></i><i class="beat"></i><i class="beat"></i><i class="beat"></i></div><div class="bpm" id="bpm">80</div><div class="bpm-label">BATTEMENTS / MIN</div><div class="tempo-row"><button class="round" onclick="changeTempo(-1)" aria-label="Diminuer">−</button><button class="round" onclick="changeTempo(1)" aria-label="Augmenter">+</button></div><input class="tempo-range" id="tempo" type="range" min="40" max="220" value="80" oninput="setTempo(this.value)"><div class="settings">Mesure <select id="meter" onchange="setMeter(this.value)"><option value="2">2/4</option><option value="3">3/4</option><option value="4" selected>4/4</option><option value="6">6/8</option></select></div><button class="start" id="toggle" onclick="toggleMetro()">DÉMARRER</button></div><p class="muted" style="font-size:12px;text-align:center;margin-top:13px">Astuce : commence lentement, puis augmente progressivement le tempo.</p></section>
+<section class="view" id="profile"><div class="eyebrow">Espace personnel</div><h2>Mon profil</h2><p class="muted">Tes préférences et ton évolution musicale.</p><div class="profile-card"><div class="profile-row"><span>Thème</span><strong>Dark violet</strong></div><div class="profile-row"><span>Version</span><strong>Prototype 2.0</strong></div><div class="profile-row"><span>Synchronisation</span><strong>À venir</strong></div><div class="profile-row"><span>Statistiques avancées</span><strong>À venir</strong></div></div></section>
+</main>
+</div>
+<nav><div class="nav-inner"><button class="nav-btn active" data-view="home" onclick="go('home')"><span class="nav-ico">⌂</span>Accueil</button><button class="nav-btn" data-view="songs" onclick="go('songs')"><span class="nav-ico">♫</span>Morceaux</button><button class="nav-btn" data-view="piano" onclick="go('piano')"><span class="nav-ico">▤</span>Piano</button><button class="nav-btn" data-view="tools" onclick="go('tools')"><span class="nav-ico">◈</span>Outils</button><button class="nav-btn" data-view="profile" onclick="go('profile')"><span class="nav-ico">◎</span>Profil</button></div></nav>
 <div class="toast" id="toast"></div>
-<script>
-/* Piano virtuel jouable */
-let baseOctave=3,visibleOctaves=2,sustain=false,pianoAudio=null,pianoMasterBus=null,currentInstrument='piano',pianoTransposeOffset=0;
-const activeVoices=new Map(),pointerNotes=new Map(),pedalHeldVoices=new Set();
-const blackSemitones=[1,3,6,8,10];
-const computerMap={a:0,w:1,s:2,e:3,d:4,f:5,t:6,g:7,y:8,h:9,u:10,j:11,k:12};
-function renderKeyboard(){
- const board=document.getElementById('keyboard');if(!board)return;
- board.innerHTML='';const startMidi=(baseOctave+1)*12,totalNotes=visibleOctaves*12,totalWhites=visibleOctaves*7;
- for(let i=0;i<totalNotes;i++){
-  const semi=i%12;
-  if(!blackSemitones.includes(semi)){
-   const midi=startMidi+i,key=document.createElement('div');key.className='piano-key white';key.dataset.midi=midi;key.setAttribute('role','button');key.setAttribute('aria-label',midiName(midi));
-   if(semi===0)key.innerHTML='<span class="key-name">'+midiName(midi)+'</span>';
-   board.appendChild(key);
-  }
- }
- let whitesBefore=0;
- for(let i=0;i<totalNotes;i++){
-  const semi=i%12;
-  if(blackSemitones.includes(semi)){
-   const midi=startMidi+i,key=document.createElement('div');key.className='piano-key black';key.dataset.midi=midi;key.setAttribute('role','button');key.setAttribute('aria-label',midiName(midi));
-   key.style.left=((whitesBefore/totalWhites)*100)+'%';key.style.width=(.62/totalWhites*100)+'%';board.appendChild(key);
-  }else whitesBefore++;
- }
- document.getElementById('octaveLabel').textContent='Do '+baseOctave+' — Do '+(baseOctave+visibleOctaves);
- document.getElementById('zoomLabel').textContent=visibleOctaves+' octave'+(visibleOctaves>1?'s':'');
-}
-function zoomPiano(delta){visibleOctaves=Math.max(1,Math.min(5,visibleOctaves+delta));renderKeyboard()}
-function midiName(midi){const names=['Do','Do♯','Ré','Ré♯','Mi','Fa','Fa♯','Sol','Sol♯','La','La♯','Si'];return names[midi%12]+' '+(Math.floor(midi/12)-1)}
-function shiftOctave(delta){baseOctave=Math.max(1,Math.min(6,baseOctave+delta));renderKeyboard()}
-function getPianoAudio(){
- const Ctx=window.AudioContext||window.webkitAudioContext;
- if(!Ctx){toast('Audio non pris en charge sur ce navigateur.');return null}
- if(!pianoAudio){
-  pianoAudio=new Ctx();
-  pianoMasterBus=pianoAudio.createGain();pianoMasterBus.gain.value=.78;
-  const dry=pianoAudio.createGain(),wet=pianoAudio.createGain(),reverb=pianoAudio.createConvolver();
-  dry.gain.value=.88;wet.gain.value=.19;
-  const length=Math.floor(pianoAudio.sampleRate*2.35),impulse=pianoAudio.createBuffer(2,length,pianoAudio.sampleRate);
-  for(let channel=0;channel<2;channel++){const data=impulse.getChannelData(channel);for(let i=0;i<length;i++){const fade=Math.pow(1-i/length,2.7);data[i]=(Math.random()*2-1)*fade*(channel===0?1:.94)}}
-  reverb.buffer=impulse;pianoMasterBus.connect(dry);dry.connect(pianoAudio.destination);pianoMasterBus.connect(reverb);reverb.connect(wet);wet.connect(pianoAudio.destination);
- }
- if(pianoAudio.state==='suspended')pianoAudio.resume();return pianoAudio
-}
-function setInstrument(name){
- currentInstrument=name;
- document.querySelectorAll('.instrument-btn').forEach(b=>b.classList.toggle('active',b.dataset.instrument===name));
- const labels={piano:'Piano',pad:'Pad atmosphérique',strings:'Strings'};
- document.getElementById('noteDisplay').textContent='Son : '+labels[name];
-}
-function playNote(midi,velocity=.72){
- const ctx=getPianoAudio();if(!ctx)return;
- if(activeVoices.has(midi)){if(!sustain)return;pedalHeldVoices.add(activeVoices.get(midi));activeVoices.delete(midi);}
- const soundedMidi=midi+pianoTransposeOffset,fundamental=440*Math.pow(2,(soundedMidi-69)/12),now=ctx.currentTime;
- const output=ctx.createGain(),filter=ctx.createBiquadFilter(),panner=ctx.createStereoPanner(),oscillators=[],partialGains=[];
- let peak=.18,attack=.012,release=.12,cutoff=4200;
- if(currentInstrument==='piano'){
-  // Modélisation additive d'un piano à queue : partiels inharmoniques,
-  // cordes légèrement désaccordées, attaque de marteau et décroissance par harmonique.
-  const velocityLevel=Math.pow(Math.max(.15,Math.min(1,velocity)),1.45),register=Math.max(0,Math.min(1,(soundedMidi-28)/64));
-  const inharmonicity=.00008+register*.00042,baseDecay=Math.max(1.65,5.9-Math.max(0,soundedMidi-36)*.064);
-  const levels=[1,.62,.37,.23,.15,.105,.075,.052,.036,.025,.017,.012];
-  output.gain.value=1;filter.type='lowpass';filter.frequency.value=5600+velocityLevel*5100;filter.Q.value=.55;
-  levels.forEach((level,index)=>{
-   const harmonic=index+1,frequency=fundamental*harmonic*Math.sqrt(1+inharmonicity*harmonic*harmonic),decay=baseDecay/(1+harmonic*.19);
-   [-.28,.28].forEach(detune=>{
-    const osc=ctx.createOscillator(),gain=ctx.createGain();osc.type='sine';osc.frequency.value=frequency;osc.detune.value=detune;
-    const amplitude=Math.max(.0001,.225*velocityLevel*level*.5);
-    gain.gain.setValueAtTime(.0001,now);gain.gain.exponentialRampToValueAtTime(amplitude,now+.0045);gain.gain.exponentialRampToValueAtTime(.0001,now+decay);
-    osc.connect(gain);gain.connect(filter);osc.start(now);oscillators.push(osc);partialGains.push(gain);
-   });
-  });
-  // Petit bruit très court du marteau : il donne de l'attaque sans son électronique.
-  const noiseBuffer=ctx.createBuffer(1,Math.floor(ctx.sampleRate*.035),ctx.sampleRate),noiseData=noiseBuffer.getChannelData(0);
-  for(let i=0;i<noiseData.length;i++)noiseData[i]=(Math.random()*2-1)*(1-i/noiseData.length);
-  const noise=ctx.createBufferSource(),noiseFilter=ctx.createBiquadFilter(),noiseGain=ctx.createGain();noise.buffer=noiseBuffer;noiseFilter.type='highpass';noiseFilter.frequency.value=1450;
-  noiseGain.gain.setValueAtTime(.0001,now);noiseGain.gain.exponentialRampToValueAtTime(.018*velocityLevel,now+.002);noiseGain.gain.exponentialRampToValueAtTime(.0001,now+.032);
-  noise.connect(noiseFilter);noiseFilter.connect(noiseGain);noiseGain.connect(filter);noise.start(now);noise.stop(now+.04);
-  release=.2;
- }else{
-  let partials;
-  if(currentInstrument==='pad'){cutoff=1800;peak=.13;attack=.42;release=.7;partials=[[1,.7,'sine',-7],[1,.7,'sine',7],[2,.12,'sine',0]];}
-  else{cutoff=3000;peak=.16;attack=.22;release=.55;partials=[[1,.42,'sawtooth',-9],[1,.42,'sawtooth',9],[2,.10,'triangle',0],[3,.035,'sine',0]];}
-  partials.forEach(([multiple,level,type,detune])=>{const osc=ctx.createOscillator(),gain=ctx.createGain();osc.type=type;osc.frequency.value=fundamental*multiple;osc.detune.value=detune;gain.gain.value=level;osc.connect(gain);gain.connect(output);osc.start();oscillators.push(osc)});
-  filter.type='lowpass';filter.frequency.value=cutoff;output.gain.setValueAtTime(.0001,now);output.gain.exponentialRampToValueAtTime(peak,now+attack);
- }
- panner.pan.value=currentInstrument==='piano'?Math.max(-.24,Math.min(.24,(soundedMidi-60)/150)):0;
- if(currentInstrument==='piano'){filter.connect(panner);panner.connect(output);output.connect(pianoMasterBus)}
- else{output.connect(filter);filter.connect(panner);panner.connect(pianoMasterBus)}
- activeVoices.set(midi,{master:output,oscillators,partialGains,ctx,release});
- document.querySelectorAll('.piano-key').forEach(k=>{if(Number(k.dataset.midi)===midi)k.classList.add('pressed')});
- document.getElementById('noteDisplay').textContent=midiName(soundedMidi)+(pianoTransposeOffset?' (transposé)':'');
-}
-function releaseVoice(voice){
- if(!voice)return;
- const now=voice.ctx.currentTime;voice.master.gain.cancelScheduledValues(now);voice.master.gain.setTargetAtTime(.0001,now,voice.release||.12);
- voice.oscillators.forEach(o=>{try{o.stop(now+Math.max(.6,(voice.release||.12)*5))}catch(e){}});
- pedalHeldVoices.delete(voice);
-}
-function finishNote(midi){
- const voice=activeVoices.get(midi);if(!voice)return;
- activeVoices.delete(midi);releaseVoice(voice);
- document.querySelectorAll('.piano-key').forEach(k=>{if(Number(k.dataset.midi)===midi)k.classList.remove('pressed')});
-}
-function releaseNote(midi){
- const voice=activeVoices.get(midi);if(!voice)return;
- document.querySelectorAll('.piano-key').forEach(k=>{if(Number(k.dataset.midi)===midi)k.classList.remove('pressed')});
- activeVoices.delete(midi);
- if(sustain){pedalHeldVoices.add(voice);return}
- releaseVoice(voice);
-}
-function stopAllNotes(){[...activeVoices.values(),...pedalHeldVoices].forEach(releaseVoice);activeVoices.clear();pedalHeldVoices.clear();document.querySelectorAll('.piano-key').forEach(k=>k.classList.remove('pressed'))}
-function toggleSustain(){
- sustain=!sustain;const b=document.getElementById('sustainBtn');
- b.textContent='🦶 Pédale : '+(sustain?'ON':'OFF');b.setAttribute('aria-pressed',String(sustain));
- b.style.borderColor=sustain?'#9de5c0':'';b.style.color=sustain?'#9de5c0':'';
- if(!sustain)[...pedalHeldVoices].forEach(releaseVoice);
-}
-function playTestChord(){[0,4,7].forEach((n,i)=>setTimeout(()=>{playNote((baseOctave+1)*12+n);setTimeout(()=>releaseNote((baseOctave+1)*12+n),650)},i*35))}
-const keyboardEl=document.getElementById('keyboard');
-keyboardEl.addEventListener('pointerdown',e=>{const key=e.target.closest('.piano-key');if(!key)return;e.preventDefault();const midi=Number(key.dataset.midi),velocity=.35+Math.max(0,Math.min(1,e.pressure||.5))*.65;pointerNotes.set(e.pointerId,midi);key.setPointerCapture(e.pointerId);playNote(midi,velocity)});
-function endPointer(e){const midi=pointerNotes.get(e.pointerId);if(midi===undefined)return;pointerNotes.delete(e.pointerId);releaseNote(midi)}
-keyboardEl.addEventListener('pointerup',endPointer);keyboardEl.addEventListener('pointercancel',endPointer);keyboardEl.addEventListener('lostpointercapture',endPointer);
-window.addEventListener('keydown',e=>{if(e.repeat||e.target.matches('input,textarea,select'))return;const n=computerMap[e.key.toLowerCase()];if(n!==undefined){e.preventDefault();playNote((baseOctave+1)*12+n)}});
-window.addEventListener('keyup',e=>{const n=computerMap[e.key.toLowerCase()];if(n!==undefined)releaseNote((baseOctave+1)*12+n)});
-renderKeyboard();
-function updatePianoTranspose(){
- const from=Number(document.getElementById('pianoTransposeFrom').value),to=Number(document.getElementById('pianoTransposeTo').value);
- pianoTransposeOffset=to-from;
- const names=['Do','Do♯','Ré','Ré♯','Mi','Fa','Fa♯','Sol','Sol♯','La','La♯','Si'];
- const amount=Math.abs(pianoTransposeOffset),direction=pianoTransposeOffset>0?'vers le haut':pianoTransposeOffset<0?'vers le bas':'sans changement';
- document.getElementById('pianoTransposeInfo').textContent=names[from]+' devient '+names[to]+' : toutes les notes jouées sont décalées de '+amount+' demi-ton'+(amount>1?'s':'')+' '+direction+'.';
- stopAllNotes();
-}
-updatePianoTranspose();
-
-const noteNames=['Do','Do♯','Ré','Ré♯','Mi','Fa','Fa♯','Sol','Sol♯','La','La♯','Si'];
-const scalePatterns={major:{label:'majeure',intervals:[0,2,4,5,7,9,11]},minor:{label:'mineure naturelle',intervals:[0,2,3,5,7,8,10]},harmonic:{label:'mineure harmonique',intervals:[0,2,3,5,7,8,11]},melodic:{label:'mineure mélodique',intervals:[0,2,3,5,7,9,11]},pentMajor:{label:'pentatonique majeure',intervals:[0,2,4,7,9]},pentMinor:{label:'pentatonique mineure',intervals:[0,3,5,7,10]},blues:{label:'blues',intervals:[0,3,5,6,7,10]}};
-const chordRoots={'do':0,'do#':1,'reb':1,'réb':1,'re':2,'ré':2,'re#':3,'ré#':3,'mib':3,'mi♭':3,'mi':4,'fa':5,'fa#':6,'fa♯':6,'solb':6,'sol♭':6,'sol':7,'sol#':8,'sol♯':8,'lab':8,'la♭':8,'la':9,'la#':10,'la♯':10,'sib':10,'si♭':10,'si':11,'c':0,'d':2,'e':4,'f':5,'g':7,'a':9,'b':11};
-const frenchRootNames=['Do','Do♯','Ré','Ré♯','Mi','Fa','Fa♯','Sol','Sol♯','La','La♯','Si'];
-const englishRootNames=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
-function updateTransposition(){}
-function transposeSong(){
- const input=document.getElementById('songInput').value;
- const from=Number(document.getElementById('songSourceKey').value),to=Number(document.getElementById('songTargetKey').value),shift=(to-from+12)%12;
- if(!input.trim()){toast('Colle d’abord les paroles et les accords du chant.');return}
- let count=0;
- const rootPattern='Do[#♯b♭]?|Ré[#♯b♭]?|Re[#♯b♭]?|Mi[b♭]?|Fa[#♯b♭]?|Sol[#♯b♭]?|La[#♯b♭]?|Si[b♭]?|[A-Ga-g][#♯b♭]?';
- const chordRegex=new RegExp('(^|[^\\p{L}])('+rootPattern+')(\\s*(?:mineur|majeur|min|maj|dim|aug|sus[24]?|m|M|°|ø)?(?:\\s*\\d{0,2})?(?:\\/[A-Ga-g]|\\/[A-Ga-g][#♯b♭]?)?)(?=$|[^\\p{L}])','giu');
- const output=input.replace(chordRegex,(whole,before,root,suffix)=>{
-  const key=root.toLowerCase().replace(/\s/g,'');
-  const val=chordRoots[key];
-  if(val===undefined)return whole;
-  const isEnglish=/^[A-Ga-g]/.test(root);
-  const next=(val+shift)%12;
-  const replacement=isEnglish?englishRootNames[next]:frenchRootNames[next];
-  count++;
-  return before+replacement+suffix;
- });
- document.getElementById('songOutput').value=output;
- const names=['Do','Do♯','Ré','Ré♯','Mi','Fa','Fa♯','Sol','Sol♯','La','La♯','Si'];
- document.getElementById('songTransposeExplain').textContent=count+' accord(s) transposé(s) : '+names[from]+' → '+names[to]+'. Vérifie le résultat, surtout les accords écrits avec des notations inhabituelles.';
- if(!count)toast('Aucun accord reconnu : utilise par exemple Ré, Lam, Sim, Sol ou D, Am, Bm, G.');
-}
-async function copyTransposedSong(){
- const value=document.getElementById('songOutput').value;
- if(!value){toast('Transpose d’abord ton chant.');return}
- try{await navigator.clipboard.writeText(value);toast('Chant copié !')}catch(e){document.getElementById('songOutput').select();document.execCommand('copy');toast('Chant copié !')}
-}
-
-function toast(msg){const el=document.getElementById('toast');el.textContent=msg;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),2100)}
-let tempo=80,meter=4,running=false,timer=null,audio=null,beatIndex=0;
-function setTempo(v){tempo=Number(v);document.getElementById('bpm').textContent=tempo;document.getElementById('tempo').value=tempo;if(running)restartMetro()}
-function changeTempo(d){setTempo(Math.max(40,Math.min(220,tempo+d)))}
-function setMeter(v){meter=Number(v);beatIndex=0;document.getElementById('beats').innerHTML=Array.from({length:meter},(_,i)=>'<i class="beat '+(i===0?'on':'')+'"></i>').join('');if(running)restartMetro()}
-function tick(){if(!audio){const Ctx=window.AudioContext||window.webkitAudioContext;if(!Ctx){toast('Audio non pris en charge sur ce navigateur.');stopMetro();return}audio=new Ctx()}if(audio.state==='suspended')audio.resume();const osc=audio.createOscillator(),gain=audio.createGain();osc.frequency.value=beatIndex===0?1250:850;gain.gain.setValueAtTime(.0001,audio.currentTime);gain.gain.exponentialRampToValueAtTime(.22,audio.currentTime+.006);gain.gain.exponentialRampToValueAtTime(.0001,audio.currentTime+.065);osc.connect(gain);gain.connect(audio.destination);osc.start();osc.stop(audio.currentTime+.07);const dots=[...document.querySelectorAll('.beat')];dots.forEach((d,i)=>d.classList.toggle('on',i===beatIndex));beatIndex=(beatIndex+1)%meter}
-function startMetro(){running=true;beatIndex=0;document.getElementById('toggle').textContent='ARRÊTER';tick();timer=setInterval(tick,60000/tempo)}
-function stopMetro(){running=false;clearInterval(timer);timer=null;document.getElementById('toggle').textContent='DÉMARRER';document.querySelectorAll('.beat').forEach((d,i)=>d.classList.toggle('on',i===0))}
-function restartMetro(){if(running){clearInterval(timer);timer=setInterval(tick,60000/tempo)}}
-function toggleMetro(){if(running)stopMetro();else startMetro()}
-
-function go(id){
- const pages={home:"homeView",songs:"catalogueView",assistant:"assistantView",piano:"pianoView",tools:"toolsView",profile:"profileView"};
- Object.entries(pages).forEach(([key,elementId])=>{const el=document.getElementById(elementId);if(el)el.hidden=key!==id;});
- document.querySelectorAll(".bottom-nav .nav-btn").forEach(b=>b.classList.toggle("active",b.dataset.page===id));
- document.getElementById("addBtn").style.display=id==="songs"?"":"none";
- document.getElementById("catalogueTab").classList.toggle("active",id==="songs");
- document.getElementById("aiTab").classList.toggle("active",id==="assistant");
- window.scrollTo({top:0,behavior:"smooth"});
-}
-document.getElementById("catalogueTab").onclick=()=>go("songs");
-document.getElementById("aiTab").onclick=()=>go("assistant");
-document.getElementById("startManualBtn").onclick=()=>go("songs");
-document.getElementById("aiAddAll").addEventListener("click",()=>setTimeout(()=>go("songs"),0));
-const initialPage=document.getElementById("assistantView").hidden?"home":"assistant";
-go(initialPage);
-</script>
-
-<button class="fab" id="addBtn">＋ Ajouter un chant</button>
-<dialog id="editor">
+<div hidden><button id="catalogueTab" type="button"></button><button id="aiTab" type="button"></button></div><dialog id="editor">
  <h2 id="dialogTitle">Modifier le chant</h2>
  <form id="songForm">
   <input type="hidden" id="songId">
@@ -442,8 +202,7 @@ go(initialPage);
   <div class="actions"><button type="button" class="secondary" id="cancel">Annuler</button><button class="primary" type="submit">Enregistrer</button></div>
   <div class="actions" id="deleteWrap"><button type="button" class="secondary" id="shareSongBtn">📤 Partager le chant</button><button type="button" class="danger" id="deleteBtn">Supprimer ce chant</button></div>
  </form>
-</dialog>
-<script>
+</dialog><script>
 const initialSongs = [{"id": 1, "title": "Mélodie de base", "status": "mastered", "parts": [], "chords": "", "notes": ""}, {"id": 2, "title": "Esprit de Dieu règne", "status": "mastered", "parts": ["P", "M"], "chords": "6-5-4-2-3-4-5-6", "notes": ""}, {"id": 3, "title": "Je brille, cette saison je dois briller", "status": "mastered", "parts": ["P", "M"], "chords": "", "notes": ""}, {"id": 4, "title": "Saint saint saint oh éternel", "status": "mastered", "parts": ["P", "M"], "chords": "", "notes": ""}, {"id": 5, "title": "Mélodie venue du ciel", "status": "mastered", "parts": ["P", "M"], "chords": "6-5-4-2-6-5-1-5", "notes": ""}, {"id": 6, "title": "Aee aee aee aeeee", "status": "mastered", "parts": ["M"], "chords": "6-5-1-2-3-4-5-6", "notes": ""}, {"id": 7, "title": "Oh mon bien aimer", "status": "mastered", "parts": ["M", "P"], "chords": "6-4-1-3", "notes": ""}, {"id": 8, "title": "Yeshuuuaa", "status": "mastered", "parts": ["P", "M"], "chords": "4-4-5-6-5", "notes": ""}, {"id": 9, "title": "Le ciel est ouvert", "status": "mastered", "parts": ["M"], "chords": "6-4-1-3", "notes": ""}, {"id": 10, "title": "Saint oh éternel", "status": "want", "parts": ["M"], "chords": "", "notes": ""}, {"id": 11, "title": "Yahue sabaot", "status": "mastered", "parts": ["M"], "chords": "", "notes": ""}, {"id": 12, "title": "Monte ici eyaya", "status": "want", "parts": ["M"], "chords": "6-4-1-3 / 4bb-2-1 / 2-1-4bb-2-5bb", "notes": ""}, {"id": 13, "title": "Tu sais satisfaire", "status": "learned", "parts": ["M"], "chords": "", "notes": ""}, {"id": 14, "title": "Il est hors de question que tu passe sans me toucher", "status": "want", "parts": ["M"], "chords": "", "notes": ""}, {"id": 15, "title": "yeshua hamashiach", "status": "want", "parts": ["M"], "chords": "4-51-3ab-6 / 2-6-4-eb,f#,b-3ab-6", "notes": ""}, {"id": 16, "title": "Fais parler le sang de Jesus", "status": "want", "parts": ["M"], "chords": "", "notes": ""}, {"id": 17, "title": "Si tu l’invoque il se manifestera", "status": "learned", "parts": ["M"], "chords": "6-5-4-5", "notes": ""}, {"id": 18, "title": "Melodie bizarre", "status": "mastered", "parts": ["M"], "chords": "", "notes": ""}, {"id": 19, "title": "Cher esprit de Dieu", "status": "mastered", "parts": ["M"], "chords": "6-5-4-5-6", "notes": ""}, {"id": 20, "title": "Je veux la personne du saint esprit", "status": "want", "parts": ["M"], "chords": "", "notes": ""}, {"id": 21, "title": "Tu envahis", "status": "want", "parts": ["M"], "chords": "", "notes": ""}, {"id": 22, "title": "Jesus voit mon état", "status": "mastered", "parts": ["M"], "chords": "6-4-1-3", "notes": ""}, {"id": 23, "title": "Prend moi comme tu veux re#", "status": "mastered", "parts": [], "chords": "6-5-3-4", "notes": ""}, {"id": 24, "title": "Le rois fais son entrée", "status": "learned", "parts": [], "chords": "4-5-6-2-3-4-5-6", "notes": ""}, {"id": 25, "title": "Eyaya eyaya", "status": "want", "parts": [], "chords": "", "notes": ""}, {"id": 26, "title": "Tu es là oh Saint Esprit", "status": "want", "parts": [], "chords": "", "notes": ""}, {"id": 27, "title": "You are here", "status": "learning", "parts": ["M"], "chords": "4-1-5-6", "notes": ""}, {"id": 28, "title": "Coule à flot", "status": "want", "parts": [], "chords": "", "notes": ""}, {"id": 29, "title": "Esprit de vérité", "status": "mastered", "parts": [], "chords": "6-5-4-2-4-5-6", "notes": ""}, {"id": 30, "title": "Et les anges acclament, tu es saint", "status": "want", "parts": [], "chords": "", "notes": ""}, {"id": 31, "title": "Emmène moi là où je ne peut", "status": "want", "parts": [], "chords": "", "notes": ""}, {"id": 32, "title": "Ya de la joie dans la maison de Dieu", "status": "want", "parts": [], "chords": "", "notes": ""}, {"id": 33, "title": "Du lever du soleil", "status": "learned", "parts": [], "chords": "4-1-6-5-2-6-4-5-6", "notes": ""}, {"id": 34, "title": "Fais moi monter, dans les hauteurs", "status": "want", "parts": [], "chords": "", "notes": ""}, {"id": 35, "title": "Holy forever", "status": "want", "parts": [], "chords": "A# - 1-4-7-3-1-4", "notes": ""}, {"id": 36, "title": "Et les anges acclament, tu es saint", "status": "want", "parts": [], "chords": "", "notes": ""}, {"id": 37, "title": "Quand il descend, oui tout s’arrête", "status": "want", "parts": [], "chords": "", "notes": ""}, {"id": 38, "title": "Je veut faire ta volonté", "status": "want", "parts": [], "chords": "1-6-4-5-6-4-5-1", "notes": ""}, {"id": 39, "title": "Ee eeeee eeeeee aa aaaaa", "status": "learned", "parts": [], "chords": "6-5-4-5-6", "notes": ""}, {"id": 40, "title": "Je suis la tête, oui je suis bien plus que vainqueur, agallioooo", "status": "want", "parts": [], "chords": "", "notes": ""}, {"id": 41, "title": "Tu me demandes pourquoi j’aime le louer", "status": "want", "parts": [], "chords": "", "notes": ""}, {"id": 42, "title": "Merveilleux est notre Dieu", "status": "want", "parts": [], "chords": "", "notes": ""}];
 const statusInfo={want:{emoji:"💙",label:"À apprendre"},learning:{emoji:"🧡",label:"En apprentissage"},learned:{emoji:"🩷",label:"Appris"},mastered:{emoji:"❤️",label:"Validé à 100 %"}};
 let songs;
@@ -865,33 +624,228 @@ $("aiAddAll").onclick=()=>{
  $("assistantView").hidden=true;$("catalogueView").hidden=false;$("addBtn").style.display="";
  $("catalogueTab").classList.add("active");$("aiTab").classList.remove("active");
 };
+
 aiShowDraftPrompt();
-// Première visite : proposer directement l'Assistant IA aux nouveaux utilisateurs.
-// Les bibliothèques existantes ne sont ni modifiées ni réinitialisées.
-const isFirstVisit=localStorage.getItem("pianobook_songs")===null && localStorage.getItem("pianobook_welcome_seen")!=="1";
-if(isFirstVisit){
- localStorage.setItem("pianobook_welcome_seen","1");
- $("catalogueView").hidden=true;
+function openAssistant(){
+ $("catalogueView").hidden=false;
  $("assistantView").hidden=false;
  $("addBtn").style.display="none";
- $("aiTab").classList.add("active");
- $("catalogueTab").classList.remove("active");
+ go("tools");
+ $("aiText").focus({preventScroll:true});
 }
-$("aiTab").onclick=()=>{
- $("catalogueView").hidden=true;$("assistantView").hidden=false;$("addBtn").style.display="none";
- $("aiTab").classList.add("active");$("catalogueTab").classList.remove("active");
-};
-$("startManualBtn").onclick=()=>{
- $("assistantView").hidden=true;$("catalogueView").hidden=false; $("addBtn").style.display="";
- $("catalogueTab").classList.add("active");$("aiTab").classList.remove("active");
-};
-$("catalogueTab").onclick=()=>{
- $("assistantView").hidden=true;$("catalogueView").hidden=false;$("addBtn").style.display="";
- $("catalogueTab").classList.add("active");$("aiTab").classList.remove("active");
-};
+function closeAssistant(){
+ $("assistantView").hidden=true;
+ $("addBtn").style.display="";
+}
+$("aiTab").onclick=openAssistant;
+$("catalogueTab").onclick=()=>{closeAssistant();go("songs")};
+$("startManualBtn").onclick=()=>{closeAssistant();go("songs");$("title").focus({preventScroll:true})};
+$("aiAddAll").addEventListener("click",()=>setTimeout(()=>{closeAssistant();$("catalogueView").hidden=false;go("songs")},0));
 
  render();
 const incomingShare=new URL(location.href).searchParams.get("share");
 if(incomingShare){history.replaceState(null,"",location.pathname+location.hash);setTimeout(()=>loadSharedSong(incomingShare),400)}
 if("serviceWorker" in navigator && location.protocol.startsWith("http")) navigator.serviceWorker.register("./sw.js").catch(()=>{});
+</script><script>
+function renderSongs(list=songs){render();}
+function filterSongs(q){const search=document.getElementById('search');if(search)search.value=q;active='all';render();}
+function renderHome(){
+ const counts={want:0,learning:0,learned:0,mastered:0};
+ songs.forEach(s=>{if(counts[s.status]!==undefined)counts[s.status]++});
+ const stats=document.getElementById('homeStats');
+ if(stats)stats.innerHTML='<div class="stat"><b>'+songs.length+'</b><span>Morceaux</span></div><div class="stat"><b>'+counts.mastered+'</b><span>Maîtrisés</span></div><div class="stat"><b>'+(counts.learning+counts.learned)+'</b><span>En progression</span></div>';
+ const recent=document.getElementById('homeRecent');
+ if(recent)recent.innerHTML=songs.slice(0,3).map(s=>'<article class="song"><span class="heart">'+(statusInfo[s.status]?.emoji||'💙')+'</span><div style="flex:1;min-width:0"><strong>'+esc(s.title)+'</strong><small>'+esc(statusInfo[s.status]?.label||'')+'</small></div><button class="open" onclick="edit('+Number(s.id)+')">Ouvrir</button></article>').join('')||'<p class="muted">Ajoute ton premier morceau pour commencer.</p>';
+}
+/* Piano virtuel jouable */
+let baseOctave=3,visibleOctaves=2,sustain=false,pianoAudio=null,pianoMasterBus=null,currentInstrument='piano',pianoTransposeOffset=0;
+const activeVoices=new Map(),pointerNotes=new Map(),pedalHeldVoices=new Set();
+const blackSemitones=[1,3,6,8,10];
+const computerMap={a:0,w:1,s:2,e:3,d:4,f:5,t:6,g:7,y:8,h:9,u:10,j:11,k:12};
+function renderKeyboard(){
+ const board=document.getElementById('keyboard');if(!board)return;
+ board.innerHTML='';const startMidi=(baseOctave+1)*12,totalNotes=visibleOctaves*12,totalWhites=visibleOctaves*7;
+ for(let i=0;i<totalNotes;i++){
+  const semi=i%12;
+  if(!blackSemitones.includes(semi)){
+   const midi=startMidi+i,key=document.createElement('div');key.className='piano-key white';key.dataset.midi=midi;key.setAttribute('role','button');key.setAttribute('aria-label',midiName(midi));
+   if(semi===0)key.innerHTML='<span class="key-name">'+midiName(midi)+'</span>';
+   board.appendChild(key);
+  }
+ }
+ let whitesBefore=0;
+ for(let i=0;i<totalNotes;i++){
+  const semi=i%12;
+  if(blackSemitones.includes(semi)){
+   const midi=startMidi+i,key=document.createElement('div');key.className='piano-key black';key.dataset.midi=midi;key.setAttribute('role','button');key.setAttribute('aria-label',midiName(midi));
+   key.style.left=((whitesBefore/totalWhites)*100)+'%';key.style.width=(.62/totalWhites*100)+'%';board.appendChild(key);
+  }else whitesBefore++;
+ }
+ document.getElementById('octaveLabel').textContent='Do '+baseOctave+' — Do '+(baseOctave+visibleOctaves);
+ document.getElementById('zoomLabel').textContent=visibleOctaves+' octave'+(visibleOctaves>1?'s':'');
+}
+function zoomPiano(delta){visibleOctaves=Math.max(1,Math.min(5,visibleOctaves+delta));renderKeyboard()}
+function shiftOctave(delta){baseOctave=Math.max(1,Math.min(6,baseOctave+delta));renderKeyboard()}
+function midiName(midi){const names=['Do','Do♯','Ré','Ré♯','Mi','Fa','Fa♯','Sol','Sol♯','La','La♯','Si'];return names[midi%12]+' '+(Math.floor(midi/12)-1)}
+function shiftOctave(delta){baseOctave=Math.max(1,Math.min(6,baseOctave+delta));renderKeyboard()}
+function getPianoAudio(){
+ const Ctx=window.AudioContext||window.webkitAudioContext;
+ if(!Ctx){toast('Audio non pris en charge sur ce navigateur.');return null}
+ if(!pianoAudio){
+  pianoAudio=new Ctx();
+  pianoMasterBus=pianoAudio.createGain();pianoMasterBus.gain.value=.78;
+  const dry=pianoAudio.createGain(),wet=pianoAudio.createGain(),reverb=pianoAudio.createConvolver();
+  dry.gain.value=.88;wet.gain.value=.19;
+  const length=Math.floor(pianoAudio.sampleRate*2.35),impulse=pianoAudio.createBuffer(2,length,pianoAudio.sampleRate);
+  for(let channel=0;channel<2;channel++){const data=impulse.getChannelData(channel);for(let i=0;i<length;i++){const fade=Math.pow(1-i/length,2.7);data[i]=(Math.random()*2-1)*fade*(channel===0?1:.94)}}
+  reverb.buffer=impulse;pianoMasterBus.connect(dry);dry.connect(pianoAudio.destination);pianoMasterBus.connect(reverb);reverb.connect(wet);wet.connect(pianoAudio.destination);
+ }
+ if(pianoAudio.state==='suspended')pianoAudio.resume();return pianoAudio
+}
+function setInstrument(name){
+ currentInstrument=name;
+ document.querySelectorAll('.instrument-btn').forEach(b=>b.classList.toggle('active',b.dataset.instrument===name));
+ const labels={piano:'Piano',pad:'Pad atmosphérique',strings:'Strings'};
+ document.getElementById('noteDisplay').textContent='Son : '+labels[name];
+}
+function playNote(midi,velocity=.72){
+ const ctx=getPianoAudio();if(!ctx)return;
+ if(activeVoices.has(midi)){if(!sustain)return;pedalHeldVoices.add(activeVoices.get(midi));activeVoices.delete(midi);}
+ const soundedMidi=midi+pianoTransposeOffset,fundamental=440*Math.pow(2,(soundedMidi-69)/12),now=ctx.currentTime;
+ const output=ctx.createGain(),filter=ctx.createBiquadFilter(),panner=ctx.createStereoPanner(),oscillators=[],partialGains=[];
+ let peak=.18,attack=.012,release=.12,cutoff=4200;
+ if(currentInstrument==='piano'){
+  // Modélisation additive d'un piano à queue : partiels inharmoniques,
+  // cordes légèrement désaccordées, attaque de marteau et décroissance par harmonique.
+  const velocityLevel=Math.pow(Math.max(.15,Math.min(1,velocity)),1.45),register=Math.max(0,Math.min(1,(soundedMidi-28)/64));
+  const inharmonicity=.00008+register*.00042,baseDecay=Math.max(1.65,5.9-Math.max(0,soundedMidi-36)*.064);
+  const levels=[1,.62,.37,.23,.15,.105,.075,.052,.036,.025,.017,.012];
+  output.gain.value=1;filter.type='lowpass';filter.frequency.value=5600+velocityLevel*5100;filter.Q.value=.55;
+  levels.forEach((level,index)=>{
+   const harmonic=index+1,frequency=fundamental*harmonic*Math.sqrt(1+inharmonicity*harmonic*harmonic),decay=baseDecay/(1+harmonic*.19);
+   [-.28,.28].forEach(detune=>{
+    const osc=ctx.createOscillator(),gain=ctx.createGain();osc.type='sine';osc.frequency.value=frequency;osc.detune.value=detune;
+    const amplitude=Math.max(.0001,.225*velocityLevel*level*.5);
+    gain.gain.setValueAtTime(.0001,now);gain.gain.exponentialRampToValueAtTime(amplitude,now+.0045);gain.gain.exponentialRampToValueAtTime(.0001,now+decay);
+    osc.connect(gain);gain.connect(filter);osc.start(now);oscillators.push(osc);partialGains.push(gain);
+   });
+  });
+  // Petit bruit très court du marteau : il donne de l'attaque sans son électronique.
+  const noiseBuffer=ctx.createBuffer(1,Math.floor(ctx.sampleRate*.035),ctx.sampleRate),noiseData=noiseBuffer.getChannelData(0);
+  for(let i=0;i<noiseData.length;i++)noiseData[i]=(Math.random()*2-1)*(1-i/noiseData.length);
+  const noise=ctx.createBufferSource(),noiseFilter=ctx.createBiquadFilter(),noiseGain=ctx.createGain();noise.buffer=noiseBuffer;noiseFilter.type='highpass';noiseFilter.frequency.value=1450;
+  noiseGain.gain.setValueAtTime(.0001,now);noiseGain.gain.exponentialRampToValueAtTime(.018*velocityLevel,now+.002);noiseGain.gain.exponentialRampToValueAtTime(.0001,now+.032);
+  noise.connect(noiseFilter);noiseFilter.connect(noiseGain);noiseGain.connect(filter);noise.start(now);noise.stop(now+.04);
+  release=.2;
+ }else{
+  let partials;
+  if(currentInstrument==='pad'){cutoff=1800;peak=.13;attack=.42;release=.7;partials=[[1,.7,'sine',-7],[1,.7,'sine',7],[2,.12,'sine',0]];}
+  else{cutoff=3000;peak=.16;attack=.22;release=.55;partials=[[1,.42,'sawtooth',-9],[1,.42,'sawtooth',9],[2,.10,'triangle',0],[3,.035,'sine',0]];}
+  partials.forEach(([multiple,level,type,detune])=>{const osc=ctx.createOscillator(),gain=ctx.createGain();osc.type=type;osc.frequency.value=fundamental*multiple;osc.detune.value=detune;gain.gain.value=level;osc.connect(gain);gain.connect(output);osc.start();oscillators.push(osc)});
+  filter.type='lowpass';filter.frequency.value=cutoff;output.gain.setValueAtTime(.0001,now);output.gain.exponentialRampToValueAtTime(peak,now+attack);
+ }
+ panner.pan.value=currentInstrument==='piano'?Math.max(-.24,Math.min(.24,(soundedMidi-60)/150)):0;
+ if(currentInstrument==='piano'){filter.connect(panner);panner.connect(output);output.connect(pianoMasterBus)}
+ else{output.connect(filter);filter.connect(panner);panner.connect(pianoMasterBus)}
+ activeVoices.set(midi,{master:output,oscillators,partialGains,ctx,release});
+ document.querySelectorAll('.piano-key').forEach(k=>{if(Number(k.dataset.midi)===midi)k.classList.add('pressed')});
+ document.getElementById('noteDisplay').textContent=midiName(soundedMidi)+(pianoTransposeOffset?' (transposé)':'');
+}
+function releaseVoice(voice){
+ if(!voice)return;
+ const now=voice.ctx.currentTime;voice.master.gain.cancelScheduledValues(now);voice.master.gain.setTargetAtTime(.0001,now,voice.release||.12);
+ voice.oscillators.forEach(o=>{try{o.stop(now+Math.max(.6,(voice.release||.12)*5))}catch(e){}});
+ pedalHeldVoices.delete(voice);
+}
+function finishNote(midi){
+ const voice=activeVoices.get(midi);if(!voice)return;
+ activeVoices.delete(midi);releaseVoice(voice);
+ document.querySelectorAll('.piano-key').forEach(k=>{if(Number(k.dataset.midi)===midi)k.classList.remove('pressed')});
+}
+function releaseNote(midi){
+ const voice=activeVoices.get(midi);if(!voice)return;
+ document.querySelectorAll('.piano-key').forEach(k=>{if(Number(k.dataset.midi)===midi)k.classList.remove('pressed')});
+ activeVoices.delete(midi);
+ if(sustain){pedalHeldVoices.add(voice);return}
+ releaseVoice(voice);
+}
+function stopAllNotes(){[...activeVoices.values(),...pedalHeldVoices].forEach(releaseVoice);activeVoices.clear();pedalHeldVoices.clear();document.querySelectorAll('.piano-key').forEach(k=>k.classList.remove('pressed'))}
+function toggleSustain(){
+ sustain=!sustain;const b=document.getElementById('sustainBtn');
+ b.textContent='🦶 Pédale : '+(sustain?'ON':'OFF');b.setAttribute('aria-pressed',String(sustain));
+ b.style.borderColor=sustain?'#9de5c0':'';b.style.color=sustain?'#9de5c0':'';
+ if(!sustain)[...pedalHeldVoices].forEach(releaseVoice);
+}
+function playTestChord(){[0,4,7].forEach((n,i)=>setTimeout(()=>{playNote((baseOctave+1)*12+n);setTimeout(()=>releaseNote((baseOctave+1)*12+n),650)},i*35))}
+const keyboardEl=document.getElementById('keyboard');
+keyboardEl.addEventListener('pointerdown',e=>{const key=e.target.closest('.piano-key');if(!key)return;e.preventDefault();const midi=Number(key.dataset.midi),velocity=.35+Math.max(0,Math.min(1,e.pressure||.5))*.65;pointerNotes.set(e.pointerId,midi);key.setPointerCapture(e.pointerId);playNote(midi,velocity)});
+function endPointer(e){const midi=pointerNotes.get(e.pointerId);if(midi===undefined)return;pointerNotes.delete(e.pointerId);releaseNote(midi)}
+keyboardEl.addEventListener('pointerup',endPointer);keyboardEl.addEventListener('pointercancel',endPointer);keyboardEl.addEventListener('lostpointercapture',endPointer);
+window.addEventListener('keydown',e=>{if(e.repeat||e.target.matches('input,textarea,select'))return;const n=computerMap[e.key.toLowerCase()];if(n!==undefined){e.preventDefault();playNote((baseOctave+1)*12+n)}});
+window.addEventListener('keyup',e=>{const n=computerMap[e.key.toLowerCase()];if(n!==undefined)releaseNote((baseOctave+1)*12+n)});
+renderKeyboard();
+function updatePianoTranspose(){
+ const from=Number(document.getElementById('pianoTransposeFrom').value),to=Number(document.getElementById('pianoTransposeTo').value);
+ pianoTransposeOffset=to-from;
+ const names=['Do','Do♯','Ré','Ré♯','Mi','Fa','Fa♯','Sol','Sol♯','La','La♯','Si'];
+ const amount=Math.abs(pianoTransposeOffset),direction=pianoTransposeOffset>0?'vers le haut':pianoTransposeOffset<0?'vers le bas':'sans changement';
+ document.getElementById('pianoTransposeInfo').textContent=names[from]+' devient '+names[to]+' : toutes les notes jouées sont décalées de '+amount+' demi-ton'+(amount>1?'s':'')+' '+direction+'.';
+ stopAllNotes();
+}
+updatePianoTranspose();
+
+const noteNames=['Do','Do♯','Ré','Ré♯','Mi','Fa','Fa♯','Sol','Sol♯','La','La♯','Si'];
+const scalePatterns={major:{label:'majeure',intervals:[0,2,4,5,7,9,11]},minor:{label:'mineure naturelle',intervals:[0,2,3,5,7,8,10]},harmonic:{label:'mineure harmonique',intervals:[0,2,3,5,7,8,11]},melodic:{label:'mineure mélodique',intervals:[0,2,3,5,7,9,11]},pentMajor:{label:'pentatonique majeure',intervals:[0,2,4,7,9]},pentMinor:{label:'pentatonique mineure',intervals:[0,3,5,7,10]},blues:{label:'blues',intervals:[0,3,5,6,7,10]}};
+const chordRoots={'do':0,'do#':1,'reb':1,'réb':1,'re':2,'ré':2,'re#':3,'ré#':3,'mib':3,'mi♭':3,'mi':4,'fa':5,'fa#':6,'fa♯':6,'solb':6,'sol♭':6,'sol':7,'sol#':8,'sol♯':8,'lab':8,'la♭':8,'la':9,'la#':10,'la♯':10,'sib':10,'si♭':10,'si':11,'c':0,'d':2,'e':4,'f':5,'g':7,'a':9,'b':11};
+const frenchRootNames=['Do','Do♯','Ré','Ré♯','Mi','Fa','Fa♯','Sol','Sol♯','La','La♯','Si'];
+const englishRootNames=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
+function updateTransposition(){}
+function transposeSong(){
+ const input=document.getElementById('songInput').value;
+ const from=Number(document.getElementById('songSourceKey').value),to=Number(document.getElementById('songTargetKey').value),shift=(to-from+12)%12;
+ if(!input.trim()){toast('Colle d’abord les paroles et les accords du chant.');return}
+ let count=0;
+ const rootPattern='Do[#♯b♭]?|Ré[#♯b♭]?|Re[#♯b♭]?|Mi[b♭]?|Fa[#♯b♭]?|Sol[#♯b♭]?|La[#♯b♭]?|Si[b♭]?|[A-Ga-g][#♯b♭]?';
+ const chordRegex=new RegExp('(^|[^\\p{L}])('+rootPattern+')(\\s*(?:mineur|majeur|min|maj|dim|aug|sus[24]?|m|M|°|ø)?(?:\\s*\\d{0,2})?(?:\\/[A-Ga-g]|\\/[A-Ga-g][#♯b♭]?)?)(?=$|[^\\p{L}])','giu');
+ const output=input.replace(chordRegex,(whole,before,root,suffix)=>{
+  const key=root.toLowerCase().replace(/\s/g,'');
+  const val=chordRoots[key];
+  if(val===undefined)return whole;
+  const isEnglish=/^[A-Ga-g]/.test(root);
+  const next=(val+shift)%12;
+  const replacement=isEnglish?englishRootNames[next]:frenchRootNames[next];
+  count++;
+  return before+replacement+suffix;
+ });
+ document.getElementById('songOutput').value=output;
+ const names=['Do','Do♯','Ré','Ré♯','Mi','Fa','Fa♯','Sol','Sol♯','La','La♯','Si'];
+ document.getElementById('songTransposeExplain').textContent=count+' accord(s) transposé(s) : '+names[from]+' → '+names[to]+'. Vérifie le résultat, surtout les accords écrits avec des notations inhabituelles.';
+ if(!count)toast('Aucun accord reconnu : utilise par exemple Ré, Lam, Sim, Sol ou D, Am, Bm, G.');
+}
+async function copyTransposedSong(){
+ const value=document.getElementById('songOutput').value;
+ if(!value){toast('Transpose d’abord ton chant.');return}
+ try{await navigator.clipboard.writeText(value);toast('Chant copié !')}catch(e){document.getElementById('songOutput').select();document.execCommand('copy');toast('Chant copié !')}
+}
+function go(id){document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id===id));document.querySelectorAll('.nav-btn').forEach(b=>b.classList.toggle('active',b.dataset.view===id||id==='metronome'&&b.dataset.view==='tools'));window.scrollTo({top:0,behavior:'smooth'});if(id==='metronome')document.getElementById('beats').innerHTML=Array.from({length:meter},(_,i)=>'<i class="beat '+(i===0?'on':'')+'"></i>').join('')}
+function toast(msg){const el=document.getElementById('toast');el.textContent=msg;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),2100)}
+let tempo=80,meter=4,running=false,timer=null,audio=null,beatIndex=0;
+function setTempo(v){tempo=Number(v);document.getElementById('bpm').textContent=tempo;document.getElementById('tempo').value=tempo;if(running)restartMetro()}
+function changeTempo(d){setTempo(Math.max(40,Math.min(220,tempo+d)))}
+function setMeter(v){meter=Number(v);beatIndex=0;document.getElementById('beats').innerHTML=Array.from({length:meter},(_,i)=>'<i class="beat '+(i===0?'on':'')+'"></i>').join('');if(running)restartMetro()}
+function tick(){if(!audio){const Ctx=window.AudioContext||window.webkitAudioContext;if(!Ctx){toast('Audio non pris en charge sur ce navigateur.');stopMetro();return}audio=new Ctx()}if(audio.state==='suspended')audio.resume();const osc=audio.createOscillator(),gain=audio.createGain();osc.frequency.value=beatIndex===0?1250:850;gain.gain.setValueAtTime(.0001,audio.currentTime);gain.gain.exponentialRampToValueAtTime(.22,audio.currentTime+.006);gain.gain.exponentialRampToValueAtTime(.0001,audio.currentTime+.065);osc.connect(gain);gain.connect(audio.destination);osc.start();osc.stop(audio.currentTime+.07);const dots=[...document.querySelectorAll('.beat')];dots.forEach((d,i)=>d.classList.toggle('on',i===beatIndex));beatIndex=(beatIndex+1)%meter}
+function startMetro(){running=true;beatIndex=0;document.getElementById('toggle').textContent='ARRÊTER';tick();timer=setInterval(tick,60000/tempo)}
+function stopMetro(){running=false;clearInterval(timer);timer=null;document.getElementById('toggle').textContent='DÉMARRER';document.querySelectorAll('.beat').forEach((d,i)=>d.classList.toggle('on',i===0))}
+function restartMetro(){if(running){clearInterval(timer);timer=setInterval(tick,60000/tempo)}}
+function toggleMetro(){if(running)stopMetro();else startMetro()}
+
+function go(id){
+ document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id===id));
+ document.querySelectorAll('.nav-btn').forEach(b=>b.classList.toggle('active',b.dataset.view===id||id==='metronome'&&b.dataset.view==='tools'||id==='transposer'&&b.dataset.view==='tools'));
+ window.scrollTo({top:0,behavior:'smooth'});
+ if(id==='metronome')document.getElementById('beats').innerHTML=Array.from({length:meter},(_,i)=>'<i class="beat '+(i===0?'on':'')+'"></i>').join('');
+ if(id==='home')renderHome();
+}
+document.getElementById('search').addEventListener('input',()=>{active='all';render()});
+renderHome();
 </script></body></html>
