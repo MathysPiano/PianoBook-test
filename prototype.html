@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#100e17">
+<title>PianoBook — Prototype 2.0</title>
+<style>
+:root{color-scheme:dark;--bg:#100e17;--panel:#1a1724;--panel2:#242031;--line:#342d43;--text:#f7f4ff;--muted:#a9a1b8;--accent:#b9a2ff;--accent2:#8d70e8;--green:#9de5c0}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#34264f 0,transparent 48%),var(--bg);color:var(--text);font:15px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;min-height:100vh}
+button{font:inherit;cursor:pointer} .app{max-width:760px;margin:auto;min-height:100vh;padding-bottom:100px}
+header{padding:24px 20px 16px;display:flex;align-items:center;justify-content:space-between}
+.brand{display:flex;align-items:center;gap:11px}.logo{width:42px;height:42px;border-radius:15px;background:linear-gradient(145deg,#cbbaff,#8062d5);display:grid;place-items:center;color:#171222;font-size:23px;box-shadow:0 7px 25px #9877e944}
+h1{font-size:21px;letter-spacing:-.5px;margin:0}.tagline{font-size:11px;color:var(--muted);margin-top:3px}
+.avatar{width:39px;height:39px;border-radius:50%;border:1px solid #55476e;background:#292238;color:var(--accent);display:grid;place-items:center;font-weight:700}
+main{padding:8px 18px 26px}.view{display:none;animation:enter .32s ease}.view.active{display:block}@keyframes enter{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:translateY(0)}}
+.eyebrow{font-size:11px;letter-spacing:1.6px;text-transform:uppercase;color:var(--accent);font-weight:750}
+h2{font-size:27px;letter-spacing:-.8px;margin:7px 0 5px}.muted{color:var(--muted);line-height:1.5}.hero{padding:23px;border:1px solid #4a3b61;border-radius:25px;background:linear-gradient(135deg,#302443,#1b1726 72%);position:relative;overflow:hidden;margin:12px 0 20px}
+.hero:after{content:"♫";position:absolute;right:17px;top:3px;font-size:115px;color:#cbbaff13;transform:rotate(12deg)}
+.hero p{color:#c6bdd5;margin:6px 0 17px;max-width:270px;line-height:1.5}
+.primary{border:0;border-radius:13px;padding:12px 16px;background:var(--accent);color:#171222;font-weight:750;box-shadow:0 5px 18px #9877e933}
+.section-head{display:flex;align-items:center;justify-content:space-between;margin:22px 2px 12px}.section-head h3{margin:0;font-size:16px}.text-button{border:0;background:transparent;color:var(--accent);font-size:12px;font-weight:700}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}.stat{padding:14px 10px;border:1px solid var(--line);border-radius:16px;background:#1a1724}.stat b{display:block;font-size:23px}.stat span{font-size:11px;color:var(--muted)}
+.quick{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.quick button,.tool-card{border:1px solid var(--line);background:var(--panel);border-radius:17px;padding:15px;text-align:left;color:var(--text);transition:transform .2s,border-color .2s}.quick button:active,.tool-card:active{transform:scale(.97)}.quick .ico{font-size:22px;display:block;margin-bottom:12px}.quick strong{display:block;font-size:14px}.quick small{display:block;color:var(--muted);margin-top:4px;font-size:11px}
+.song{display:flex;align-items:center;gap:12px;padding:14px;border:1px solid var(--line);border-radius:16px;background:var(--panel);margin:9px 0}.heart{font-size:20px}.song strong{display:block;font-size:14px}.song small{color:var(--muted)}
+.search{width:100%;border:1px solid var(--line);background:var(--panel);color:var(--text);padding:13px;border-radius:13px;margin:14px 0 7px;font:inherit;outline:none}
+.tool-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.tool-card .ico{font-size:24px;display:block;margin-bottom:10px}.tool-card strong{display:block}.tool-card small{color:var(--muted);display:block;margin-top:5px}
+.metronome{border:1px solid var(--line);border-radius:24px;background:linear-gradient(160deg,#211b2e,#17141f);padding:22px;margin-top:15px;text-align:center}
+.beat-row{display:flex;justify-content:center;gap:13px;margin:5px 0 20px}.beat{width:12px;height:12px;border-radius:50%;background:#494052;transition:transform .08s,background .08s,box-shadow .08s}.beat.on{background:var(--accent);transform:scale(1.55);box-shadow:0 0 18px #b9a2ff99}
+.bpm{font-size:65px;font-weight:750;letter-spacing:-3px;margin:4px 0 0;font-variant-numeric:tabular-nums}.bpm-label{color:var(--muted);font-size:12px;letter-spacing:2px}
+.tempo-row{display:flex;align-items:center;justify-content:center;gap:22px;margin:16px}.round{width:42px;height:42px;border-radius:50%;border:1px solid var(--line);background:var(--panel2);color:var(--text);font-size:22px}.tempo-range{width:100%;accent-color:var(--accent);margin:8px 0 18px}
+.settings{display:flex;justify-content:center;gap:10px;align-items:center;margin:10px 0 18px;color:var(--muted);font-size:13px}.settings select{background:var(--panel2);color:var(--text);border:1px solid var(--line);padding:8px 10px;border-radius:10px}
+.start{width:100%;border:0;border-radius:15px;background:var(--accent);color:#171222;padding:15px;font-weight:800;font-size:15px}
+.piano-placeholder{padding:25px 17px;border:1px dashed #514563;border-radius:20px;background:#1a1724;text-align:center;margin-top:18px}.piano-placeholder .keys{display:flex;justify-content:center;gap:3px;margin:20px auto 0;height:100px;max-width:400px}.whitekey{background:#eee9f8;border-radius:0 0 7px 7px;flex:1}.blackkey{background:#292334;height:60px;width:8%;margin:0 -4%;z-index:1;border-radius:0 0 5px 5px}
+.profile-card{padding:20px;border:1px solid var(--line);background:var(--panel);border-radius:19px;margin-top:16px}.profile-row{display:flex;justify-content:space-between;padding:13px 0;border-bottom:1px solid var(--line);font-size:13px}.profile-row:last-child{border:0}
+nav{position:fixed;bottom:0;left:0;right:0;z-index:5;background:#15121df0;backdrop-filter:blur(20px);border-top:1px solid var(--line);padding:9px 8px calc(9px + env(safe-area-inset-bottom));display:flex;justify-content:center}
+.nav-inner{width:min(100%,650px);display:grid;grid-template-columns:repeat(5,1fr);gap:3px}.nav-btn{border:0;background:transparent;color:#8f879e;border-radius:13px;padding:7px 2px 5px;font-size:10px;display:flex;flex-direction:column;align-items:center;gap:4px;transition:color .2s,background .2s}.nav-btn .nav-ico{font-size:20px}.nav-btn.active{color:var(--accent);background:#302641}
+.toast{position:fixed;top:12px;left:50%;transform:translate(-50%,-20px);opacity:0;pointer-events:none;background:#302641;border:1px solid #574675;color:#f4efff;padding:10px 15px;border-radius:20px;font-size:12px;transition:.25s;z-index:10}.toast.show{opacity:1;transform:translate(-50%,0)}
+@media(min-width:650px){main{padding-left:24px;padding-right:24px}.hero{padding:30px}.nav-btn{font-size:11px}.stats{gap:13px}}
+</style>
+</head>
+<body>
+<div class="app">
+<header><div class="brand"><div class="logo">♫</div><div><h1>PianoBook</h1><div class="tagline">Ton univers musical</div></div></div><div class="avatar">M</div></header>
+<main>
+<section class="view active" id="home">
+<div class="eyebrow">Bienvenue dans ton espace</div><h2>Fais vivre ta musique.</h2><p class="muted">Retrouve tes morceaux, suis tes progrès et accède à tes outils en un seul endroit.</p>
+<div class="hero"><div class="eyebrow">Ton carnet musical</div><h2>Chaque morceau compte.</h2><p>Continue ton apprentissage et fais évoluer ton répertoire à ton rythme.</p><button class="primary" onclick="go('songs')">Voir mes morceaux&nbsp; →</button></div>
+<div class="section-head"><h3>Mon répertoire</h3><button class="text-button" onclick="go('songs')">Tout voir</button></div>
+<div class="stats"><div class="stat"><b>42</b><span>Morceaux</span></div><div class="stat"><b>12</b><span>Maîtrisés</span></div><div class="stat"><b>8</b><span>En cours</span></div></div>
+<div class="section-head"><h3>Accès rapide</h3></div>
+<div class="quick"><button onclick="go('metronome')"><span class="ico">⏱️</span><strong>Métronome</strong><small>Garder le tempo</small></button><button onclick="go('piano')"><span class="ico">🎹</span><strong>Piano virtuel</strong><small>Bientôt disponible</small></button></div>
+</section>
+<section class="view" id="songs"><div class="eyebrow">Ta bibliothèque</div><h2>Mes morceaux</h2><p class="muted">Tous tes chants, réunis au même endroit.</p><input class="search" placeholder="⌕ Rechercher un morceau…" oninput="filterSongs(this.value)"><div id="songList"></div></section>
+<section class="view" id="piano"><div class="eyebrow">PianoBook Studio</div><h2>Ton piano virtuel</h2><p class="muted">Un espace dédié pour jouer, explorer et travailler tes mélodies.</p><div class="piano-placeholder"><div style="font-size:38px">🎹</div><h3>Le piano arrive bientôt</h3><p class="muted">Nous préparons un clavier tactile avec plusieurs octaves, des accords et un son de piano plus réaliste.</p><div class="keys"><div class="whitekey"></div><div class="blackkey"></div><div class="whitekey"></div><div class="blackkey"></div><div class="whitekey"></div><div class="whitekey"></div><div class="blackkey"></div><div class="whitekey"></div><div class="blackkey"></div><div class="whitekey"></div><div class="blackkey"></div><div class="whitekey"></div></div></div></section>
+<section class="view" id="tools"><div class="eyebrow">Boîte à outils</div><h2>Outils du pianiste</h2><p class="muted">Les essentiels pour accompagner ta pratique.</p><div class="tool-grid"><button class="tool-card" onclick="go('metronome')"><span class="ico">⏱️</span><strong>Métronome</strong><small>Régler ton tempo</small></button><button class="tool-card" onclick="toast('La transposition arrive dans une prochaine version.')"><span class="ico">🎼</span><strong>Transposition</strong><small>Changer de tonalité</small></button><button class="tool-card" onclick="toast('Accordeur : fonctionnalité à venir.')"><span class="ico">🎯</span><strong>Accordeur</strong><small>Vérifier une note</small></button><button class="tool-card" onclick="toast('D’autres outils arriveront bientôt.')"><span class="ico">✨</span><strong>À découvrir</strong><small>De nouveaux outils</small></button></div></section>
+<section class="view" id="metronome"><div class="eyebrow">Outil de pratique</div><h2>Métronome</h2><p class="muted">Trouve ton tempo et garde un rythme régulier.</p><div class="metronome"><div class="beat-row" id="beats"><i class="beat on"></i><i class="beat"></i><i class="beat"></i><i class="beat"></i></div><div class="bpm" id="bpm">80</div><div class="bpm-label">BATTEMENTS / MIN</div><div class="tempo-row"><button class="round" onclick="changeTempo(-1)" aria-label="Diminuer">−</button><button class="round" onclick="changeTempo(1)" aria-label="Augmenter">+</button></div><input class="tempo-range" id="tempo" type="range" min="40" max="220" value="80" oninput="setTempo(this.value)"><div class="settings">Mesure <select id="meter" onchange="setMeter(this.value)"><option value="2">2/4</option><option value="3">3/4</option><option value="4" selected>4/4</option><option value="6">6/8</option></select></div><button class="start" id="toggle" onclick="toggleMetro()">DÉMARRER</button></div><p class="muted" style="font-size:12px;text-align:center;margin-top:13px">Astuce : commence lentement, puis augmente progressivement le tempo.</p></section>
+<section class="view" id="profile"><div class="eyebrow">Espace personnel</div><h2>Mon profil</h2><p class="muted">Tes préférences et ton évolution musicale.</p><div class="profile-card"><div class="profile-row"><span>Thème</span><strong>Dark violet</strong></div><div class="profile-row"><span>Version</span><strong>Prototype 2.0</strong></div><div class="profile-row"><span>Synchronisation</span><strong>À venir</strong></div><div class="profile-row"><span>Statistiques avancées</span><strong>À venir</strong></div></div></section>
+</main>
+</div>
+<nav><div class="nav-inner"><button class="nav-btn active" data-view="home" onclick="go('home')"><span class="nav-ico">⌂</span>Accueil</button><button class="nav-btn" data-view="songs" onclick="go('songs')"><span class="nav-ico">♫</span>Morceaux</button><button class="nav-btn" data-view="piano" onclick="go('piano')"><span class="nav-ico">▤</span>Piano</button><button class="nav-btn" data-view="tools" onclick="go('tools')"><span class="nav-ico">◈</span>Outils</button><button class="nav-btn" data-view="profile" onclick="go('profile')"><span class="nav-ico">◎</span>Profil</button></div></nav>
+<div class="toast" id="toast"></div>
+<script>
+const demoSongs=[["Esprit de Dieu règne","❤️","Paroles · Mélodie"],["Mélodie venue du ciel","❤️","Paroles · Mélodie"],["You are here","🧡","Mélodie"],["Holy forever","💙","À apprendre"],["Tu sais satisfaire","🩷","Appris"],["Saint oh éternel","💙","Mélodie"]];
+function renderSongs(list=demoSongs){document.getElementById('songList').innerHTML=list.map(s=>'<article class="song"><span class="heart">'+s[1]+'</span><div><strong>'+s[0]+'</strong><small>'+s[2]+'</small></div></article>').join('')||'<p class="muted">Aucun morceau trouvé.</p>'}
+function filterSongs(q){renderSongs(demoSongs.filter(s=>s[0].toLowerCase().includes(q.toLowerCase())))}
+renderSongs();
+function go(id){document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id===id));document.querySelectorAll('.nav-btn').forEach(b=>b.classList.toggle('active',b.dataset.view===id||id==='metronome'&&b.dataset.view==='tools'));window.scrollTo({top:0,behavior:'smooth'});if(id==='metronome')document.getElementById('beats').innerHTML=Array.from({length:meter},(_,i)=>'<i class="beat '+(i===0?'on':'')+'"></i>').join('')}
+function toast(msg){const el=document.getElementById('toast');el.textContent=msg;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),2100)}
+let tempo=80,meter=4,running=false,timer=null,audio=null,beatIndex=0;
+function setTempo(v){tempo=Number(v);document.getElementById('bpm').textContent=tempo;document.getElementById('tempo').value=tempo;if(running)restartMetro()}
+function changeTempo(d){setTempo(Math.max(40,Math.min(220,tempo+d)))}
+function setMeter(v){meter=Number(v);beatIndex=0;document.getElementById('beats').innerHTML=Array.from({length:meter},(_,i)=>'<i class="beat '+(i===0?'on':'')+'"></i>').join('');if(running)restartMetro()}
+function tick(){if(!audio){const Ctx=window.AudioContext||window.webkitAudioContext;if(!Ctx){toast('Audio non pris en charge sur ce navigateur.');stopMetro();return}audio=new Ctx()}if(audio.state==='suspended')audio.resume();const osc=audio.createOscillator(),gain=audio.createGain();osc.frequency.value=beatIndex===0?1250:850;gain.gain.setValueAtTime(.0001,audio.currentTime);gain.gain.exponentialRampToValueAtTime(.22,audio.currentTime+.006);gain.gain.exponentialRampToValueAtTime(.0001,audio.currentTime+.065);osc.connect(gain);gain.connect(audio.destination);osc.start();osc.stop(audio.currentTime+.07);const dots=[...document.querySelectorAll('.beat')];dots.forEach((d,i)=>d.classList.toggle('on',i===beatIndex));beatIndex=(beatIndex+1)%meter}
+function startMetro(){running=true;beatIndex=0;document.getElementById('toggle').textContent='ARRÊTER';tick();timer=setInterval(tick,60000/tempo)}
+function stopMetro(){running=false;clearInterval(timer);timer=null;document.getElementById('toggle').textContent='DÉMARRER';document.querySelectorAll('.beat').forEach((d,i)=>d.classList.toggle('on',i===0))}
+function restartMetro(){if(running){clearInterval(timer);timer=setInterval(tick,60000/tempo)}}
+function toggleMetro(){if(running)stopMetro();else startMetro()}
+</script>
+</body>
+</html>
