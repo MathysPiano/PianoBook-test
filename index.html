@@ -45,7 +45,7 @@ label{display:block;color:var(--muted);font-size:13px;margin:14px 0 6px}input,te
 .ai-hidden{display:none!important}
 </style><style>
 :root{color-scheme:dark;--bg:#100e17;--panel:#1a1724;--panel2:#242031;--line:#342d43;--text:#f7f4ff;--muted:#a9a1b8;--accent:#b9a2ff;--accent2:#8d70e8;--green:#9de5c0}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#34264f 0,transparent 48%),var(--bg);color:var(--text);font:15px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;min-height:100vh}
+*{box-sizing:border-box}html,body{touch-action:manipulation}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#34264f 0,transparent 48%),var(--bg);color:var(--text);font:15px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;min-height:100vh}
 button{font:inherit;cursor:pointer} .app{max-width:760px;margin:auto;min-height:100vh;padding-bottom:100px} .app:has(#piano.active){max-width:1120px} .app:has(#piano.active) main{padding-left:28px;padding-right:28px}
 header{padding:24px 20px 16px;display:flex;align-items:center;justify-content:space-between}
 .brand{display:flex;align-items:center;gap:11px}.logo{width:42px;height:42px;border-radius:15px;background:linear-gradient(145deg,#cbbaff,#8062d5);display:grid;place-items:center;color:#171222;font-size:23px;box-shadow:0 7px 25px #9877e944}
@@ -105,7 +105,7 @@ h2{font-size:27px;letter-spacing:-.8px;margin:7px 0 5px}.muted{color:var(--muted
 .octave-label{font-size:12px;color:var(--muted);min-width:76px;text-align:center}
 .piano-shell{padding:22px;border:1px solid var(--line);border-radius:24px;background:linear-gradient(160deg,#211b2e,#17141f);overflow:hidden;box-shadow:0 18px 45px #0003}
 .piano-scroll{overflow-x:auto;overscroll-behavior-x:contain;padding-bottom:7px;scrollbar-color:#62527c #211b2e}
-.keyboard{height:440px;width:100%;min-width:100%;display:flex;position:relative;user-select:none;touch-action:pan-y}
+.keyboard{height:440px;width:100%;min-width:100%;display:flex;position:relative;user-select:none;touch-action:manipulation}
 .piano-key.white{height:100%;flex:1;background:linear-gradient(180deg,#fff 0%,#eeeaf5 80%,#d4cddd 100%);border:1px solid #bcb4c8;border-radius:0 0 7px 7px;position:relative;z-index:1;box-shadow:0 4px 0 #aaa1b5}
 .piano-key.white.pressed{background:linear-gradient(180deg,#d9ceff,#a991ed);transform:translateY(2px);box-shadow:0 2px 0 #7660ad}
 .piano-key.black{position:absolute;top:0;height:62%;transform:translateX(-50%);z-index:2;border:1px solid #08070c;border-radius:0 0 6px 6px;background:linear-gradient(90deg,#17131f,#383044 55%,#17131f);box-shadow:0 5px 7px #0008}
