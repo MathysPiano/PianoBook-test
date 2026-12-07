@@ -43,6 +43,7 @@ label{display:block;color:var(--muted);font-size:13px;margin:14px 0 6px}input,te
 .ai-tools button{flex:1}
 .ai-status{font-size:13px;color:var(--muted);margin-top:10px;line-height:1.45}
 .ai-hidden{display:none!important}
+.sound-preference{align-items:center;gap:12px}.sound-preference>div{display:flex;flex-direction:column;gap:4px}.sound-preference small{font-size:12px;color:var(--muted);font-weight:400}.sound-toggle{min-width:94px;font-size:13px}.sound-toggle[aria-pressed="false"]{color:var(--muted);border:1px solid var(--line)}
 </style><style>
 :root{color-scheme:dark;--bg:#100e17;--panel:#1a1724;--panel2:#242031;--line:#342d43;--text:#f7f4ff;--muted:#a9a1b8;--accent:#b9a2ff;--accent2:#8d70e8;--green:#9de5c0}
 *{box-sizing:border-box}html,body{touch-action:manipulation}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#34264f 0,transparent 48%),var(--bg);color:var(--text);font:15px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;min-height:100vh}
@@ -239,7 +240,7 @@ Saint oh éternel 💙"></textarea>
 <section class="view" id="transposer"><div class="tool-view-head"><div class="eyebrow">Outil pour tes chants</div><button class="tool-close" type="button" onclick="go('tools')">✕ Fermer</button></div><h2>Transposer un chant</h2><p class="muted">Colle les paroles avec les accords. Choisis la tonalité de départ et celle que tu veux obtenir : PianoBook transpose les accords en gardant leur structure.</p><div class="transposer"><div class="transpose-fields"><div><label for="songSourceKey">Tonalité actuelle</label><select id="songSourceKey"><option value="0">Do</option><option value="1">Do♯ / Ré♭</option><option value="2">Ré</option><option value="3">Ré♯ / Mi♭</option><option value="4">Mi</option><option value="5">Fa</option><option value="6">Fa♯ / Sol♭</option><option value="7">Sol</option><option value="8">Sol♯ / La♭</option><option value="9">La</option><option value="10">La♯ / Si♭</option><option value="11">Si</option></select></div><div><label for="songTargetKey">Nouvelle tonalité</label><select id="songTargetKey"><option value="0" selected>Do</option><option value="1">Do♯ / Ré♭</option><option value="2">Ré</option><option value="3">Ré♯ / Mi♭</option><option value="4">Mi</option><option value="5">Fa</option><option value="6">Fa♯ / Sol♭</option><option value="7">Sol</option><option value="8">Sol♯ / La♭</option><option value="9">La</option><option value="10">La♯ / Si♭</option><option value="11">Si</option></select></div></div><label for="songInput">Ton chant avec les accords</label><textarea id="songInput" rows="8" placeholder="Couplet : Ré – La – Si mineur – Sol&#10;&#10;Tu peux aussi écrire les accords entre crochets : [Ré] [La] [Sim] [Sol]&#10;&#10;Colle ici les paroles et les accords de ton chant…"></textarea><button class="piano-action" style="width:100%;margin-top:12px" onclick="transposeSong()">🎼 Transposer le chant</button><div class="scale-result target" style="margin-top:16px"><small>TON CHANT TRANSposé</small><textarea id="songOutput" rows="8" readonly placeholder="Le chant transposé apparaîtra ici…"></textarea><button class="piano-action secondary" style="width:100%;margin-top:10px" onclick="copyTransposedSong()">Copier le chant transposé</button></div><p class="transpose-explain" id="songTransposeExplain">Exemple : Ré → Do, La → Sol, Si mineur → La mineur, Sol → Fa.</p></div></section>
 <section class="view" id="tuner"><div class="tool-view-head"><div class="eyebrow">Outil de pratique</div><button class="tool-close" type="button" onclick="go('tools')">✕ Fermer</button></div><h2>Accordeur chromatique</h2><p class="muted">Joue une note près du micro : PianoBook détecte sa hauteur et indique si elle est trop grave ou trop aiguë.</p><div class="tuner-panel"><div class="tuner-status" id="tunerStatus" aria-live="polite">Le micro n’est pas activé.</div><div class="tuner-note" id="tunerNote">—</div><div class="tuner-frequency" id="tunerFrequency">En attente d’une note</div><div class="tuner-meter"><div class="tuner-center"></div><div class="tuner-needle" id="tunerNeedle"></div><div class="tuner-scale"><span>♭ Trop grave</span><span>Juste</span><span>♯ Trop aigu</span></div></div><div class="tuner-cents" id="tunerCents">0 cent</div><button class="start" id="tunerToggle" onclick="toggleTuner()">ACTIVER LE MICRO</button><p class="tuner-help">Conseil : joue une seule note à la fois, laisse-la résonner et rapproche ton appareil de l’instrument. L’accordeur fonctionne avec le piano, la guitare et d’autres instruments. Le son est analysé directement sur ton appareil et n’est pas enregistré.</p></div></section>
 <section class="view" id="metronome"><div class="tool-view-head"><div class="eyebrow">Outil de pratique</div><button class="tool-close" type="button" onclick="go('tools')">✕ Fermer</button></div><h2>Métronome</h2><p class="muted">Trouve ton tempo et garde un rythme régulier.</p><div class="metronome"><div class="beat-row" id="beats"><i class="beat on"></i><i class="beat"></i><i class="beat"></i><i class="beat"></i></div><div class="bpm" id="bpm">80</div><div class="bpm-label">BATTEMENTS / MIN</div><div class="tempo-row"><button class="round" onclick="changeTempo(-1)" aria-label="Diminuer">−</button><button class="round" onclick="changeTempo(1)" aria-label="Augmenter">+</button></div><input class="tempo-range" id="tempo" type="range" min="40" max="220" value="80" oninput="setTempo(this.value)"><div class="settings">Mesure <select id="meter" onchange="setMeter(this.value)"><option value="2">2/4</option><option value="3">3/4</option><option value="4" selected>4/4</option><option value="6">6/8</option></select></div><button class="start" id="toggle" onclick="toggleMetro()">DÉMARRER</button></div><p class="muted" style="font-size:12px;text-align:center;margin-top:13px">Astuce : commence lentement, puis augmente progressivement le tempo.</p></section>
-<section class="view" id="profile"><div class="eyebrow">Espace personnel</div><h2>Mon profil</h2><p class="muted">Tes préférences et ton évolution musicale.</p><div class="profile-card"><div class="profile-row"><span>Thème</span><strong>Dark violet</strong></div><div class="profile-row"><span>Version</span><strong>Version 2</strong></div><div class="profile-row"><span>Synchronisation</span><strong>À venir</strong></div><div class="profile-row"><span>Statistiques avancées</span><strong>À venir</strong></div></div></section>
+<section class="view" id="profile"><div class="eyebrow">Espace personnel</div><h2>Mon profil</h2><p class="muted">Tes préférences et ton évolution musicale.</p><div class="profile-card"><div class="profile-row"><span>Thème</span><strong>Dark violet</strong></div><div class="profile-row sound-preference"><div><strong>Effets sonores</strong><small>Petits sons discrets pour les clics et les actions</small></div><button class="secondary sound-toggle" id="soundToggle" type="button" aria-pressed="true" onclick="toggleUiSounds()">Activés</button></div><div class="profile-row"><span>Version</span><strong>Version 2</strong></div><div class="profile-row"><span>Synchronisation</span><strong>À venir</strong></div><div class="profile-row"><span>Statistiques avancées</span><strong>À venir</strong></div></div></section>
 </main>
 </div>
 <nav><div class="nav-inner"><button class="nav-btn active" data-view="home" onclick="go('home')"><span class="nav-ico">⌂</span>Accueil</button><button class="nav-btn" data-view="songs" onclick="go('songs')"><span class="nav-ico">♫</span>Morceaux</button><button class="nav-btn" data-view="piano" onclick="go('piano')"><span class="nav-ico">▤</span>Piano</button><button class="nav-btn" data-view="tools" onclick="go('tools')"><span class="nav-ico">◈</span>Outils</button><button class="nav-btn" data-view="profile" onclick="go('profile')"><span class="nav-ico">◎</span>Profil</button></div></nav>
@@ -977,5 +978,55 @@ function go(id){
  if(id==='home')renderHome();
 }
 document.getElementById('search').addEventListener('input',()=>{active='all';render()});
+
+// Effets sonores de l'interface — générés localement, sans fichier audio externe.
+let uiAudioContext=null;
+function uiSoundsEnabled(){try{return localStorage.getItem('pianobook_ui_sounds')!=='off'}catch(e){return true}}
+function updateUiSoundButton(){
+ const button=document.getElementById('soundToggle');if(!button)return;
+ const enabled=uiSoundsEnabled();button.textContent=enabled?'Activés':'Désactivés';button.setAttribute('aria-pressed',String(enabled));
+}
+function toggleUiSounds(){
+ const next=!uiSoundsEnabled();
+ try{localStorage.setItem('pianobook_ui_sounds',next?'on':'off')}catch(e){}
+ updateUiSoundButton();
+ if(next)playUiSound('success');
+}
+function playUiSound(kind='click'){
+ if(!uiSoundsEnabled())return;
+ const Ctx=window.AudioContext||window.webkitAudioContext;if(!Ctx)return;
+ try{
+  if(!uiAudioContext)uiAudioContext=new Ctx();
+  const ctx=uiAudioContext;if(ctx.state==='suspended')ctx.resume();
+  const patterns={
+   click:[{f:720,t:0,d:.038,v:.035}],
+   nav:[{f:560,t:0,d:.045,v:.025},{f:790,t:.045,d:.055,v:.022}],
+   success:[{f:660,t:0,d:.075,v:.03},{f:880,t:.065,d:.095,v:.026}],
+   remove:[{f:430,t:0,d:.07,v:.035},{f:310,t:.055,d:.09,v:.025}],
+   progress:[{f:590,t:0,d:.055,v:.026},{f:740,t:.045,d:.07,v:.024}]
+  };
+  (patterns[kind]||patterns.click).forEach(tone=>{
+   const osc=ctx.createOscillator(),gain=ctx.createGain(),start=ctx.currentTime+tone.t;
+   osc.type='sine';osc.frequency.setValueAtTime(tone.f,start);
+   gain.gain.setValueAtTime(.0001,start);
+   gain.gain.exponentialRampToValueAtTime(tone.v,start+.008);
+   gain.gain.exponentialRampToValueAtTime(.0001,start+tone.d);
+   osc.connect(gain);gain.connect(ctx.destination);osc.start(start);osc.stop(start+tone.d+.012);
+  });
+ }catch(e){}
+}
+document.addEventListener('click',event=>{
+ const target=event.target instanceof Element?event.target:null;if(!target)return;
+ if(target.closest('.piano-key')||target.closest('#toggle')||target.closest('#soundToggle'))return;
+ const control=target.closest('button,[role="button"]');if(!control)return;
+ if(control.id==='deleteBtn'||control.classList.contains('danger'))playUiSound('remove');
+ else if(control.classList.contains('nav-btn')||control.classList.contains('tool-card')||control.closest('.quick'))playUiSound('nav');
+ else playUiSound('click');
+},true);
+document.addEventListener('change',event=>{
+ if(event.target?.id==='status')playUiSound('progress');
+});
+document.getElementById('songForm')?.addEventListener('submit',()=>playUiSound('success'));
+updateUiSoundButton();
 renderHome();
 </script></body></html>
