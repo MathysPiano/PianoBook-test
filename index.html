@@ -304,7 +304,7 @@ Saint oh éternel 💙"></textarea>
 <button class="theme-option" type="button" data-theme-choice="mono" onclick="setTheme('mono')"><span class="theme-swatch" style="--swatch:#c3c6d1"></span><span>Graphite</span></button>
 <button class="theme-option" type="button" data-theme-choice="lavender" onclick="setTheme('lavender')"><span class="theme-swatch" style="--swatch:#c7a6ff"></span><span>Lavande</span></button>
 <button class="theme-option" type="button" data-theme-choice="mint" onclick="setTheme('mint')"><span class="theme-swatch" style="--swatch:#8ee0c7"></span><span>Menthe</span></button>
-</div><small class="theme-note" id="themeHint">Thème violet sélectionné.</small></div></div><div class="practice-setting"><label for="practiceModeSelect">Mode entraînement / activité</label><select id="practiceModeSelect" onchange="setPracticeMode(this.value)"><option value="disabled">Désactivé</option><option value="activity">Activité</option><option value="training">Mode entraînement</option></select><small>Choisis si tu souhaites suivre tes séances de piano. Tes données restent sur cet appareil.</small></div><div class="profile-row sound-settings-row"><span>Effets sonores</span><button class="secondary sound-toggle" id="soundToggle" type="button" aria-pressed="true" onclick="toggleUiSounds()">Activés</button></div></div><div class="profile-row"><span>Version</span><strong>Version 2</strong></div><div class="profile-row"><span>Synchronisation</span><strong>À venir</strong></div><div class="profile-row"><span>Statistiques avancées</span><strong>À venir</strong></div></div></section>
+</div><small class="theme-note" id="themeHint">Thème violet sélectionné.</small></div></div><div class="practice-setting"><label for="practiceModeSelect">Mode entraînement</label><select id="practiceModeSelect" onchange="setPracticeMode(this.value)"><option value="active">Activé</option><option value="disabled">Désactivé</option></select><small>Choisis si tu souhaites suivre tes séances de piano. Tes données restent sur cet appareil.</small></div><div class="profile-row sound-settings-row"><span>Effets sonores</span><button class="secondary sound-toggle" id="soundToggle" type="button" aria-pressed="true" onclick="toggleUiSounds()">Activés</button></div></div><div class="profile-row"><span>Version</span><strong>Version 2</strong></div><div class="profile-row"><span>Synchronisation</span><strong>À venir</strong></div><div class="profile-row"><span>Statistiques avancées</span><strong>À venir</strong></div></div></section>
 </main>
 </div>
 <nav><div class="nav-inner"><button class="nav-btn active" data-view="home" onclick="go('home')"><span class="nav-ico">⌂</span>Accueil</button><button class="nav-btn" data-view="songs" onclick="go('songs')"><span class="nav-ico">♫</span>Morceaux</button><button class="nav-btn" data-view="piano" onclick="go('piano')"><span class="nav-ico">▤</span>Piano</button><button class="nav-btn" data-view="tools" onclick="go('tools')"><span class="nav-ico">◈</span>Outils</button><button class="nav-btn" data-view="profile" onclick="go('profile')"><span class="nav-ico">◎</span>Profil</button></div></nav>
@@ -900,15 +900,15 @@ function saveUsername(){
 const PRACTICE_MODE_KEY='pianobook_practice_mode_v1';
 const PRACTICE_SESSIONS_KEY='pianobook_practice_sessions_v1';
 let practiceStartedAt=0,practiceTicker=null;
-function getPracticeMode(){try{const mode=localStorage.getItem(PRACTICE_MODE_KEY)||'disabled';return ['disabled','activity','training'].includes(mode)?mode:'disabled'}catch(e){return 'disabled'}}
+function getPracticeMode(){try{const mode=localStorage.getItem(PRACTICE_MODE_KEY)||'disabled';return mode==='training'||mode==='activity'||mode==='active'?'active':'disabled'}catch(e){return 'disabled'}}
 function getPracticeSessions(){try{const data=JSON.parse(localStorage.getItem(PRACTICE_SESSIONS_KEY)||'[]');return Array.isArray(data)?data.filter(s=>s&&Number.isFinite(Number(s.duration))&&Number(s.duration)>0):[]}catch(e){return []}}
 function setPracticeMode(mode){
- if(!['disabled','activity','training'].includes(mode))mode='disabled';
+ if(!['disabled','active'].includes(mode))mode='disabled';
  try{localStorage.setItem(PRACTICE_MODE_KEY,mode)}catch(e){toast('Impossible d’enregistrer ce réglage sur cet appareil.');return}
- if(mode!=='training'&&practiceStartedAt)finishTraining(true);
+ if(mode==='disabled'&&practiceStartedAt)finishTraining(true);
  const select=document.getElementById('practiceModeSelect');if(select)select.value=mode;
  renderPracticeWidget();renderHome();
- toast(mode==='disabled'?'Suivi désactivé.':mode==='activity'?'Suivi d’activité activé.':'Mode entraînement activé.');
+ toast(mode==='disabled'?'Mode entraînement désactivé.':'Mode entraînement activé.');
 }
 function formatPracticeTime(seconds){
  seconds=Math.max(0,Math.floor(seconds));const h=Math.floor(seconds/3600),m=Math.floor((seconds%3600)/60),s=seconds%60;
@@ -922,10 +922,6 @@ function renderPracticeWidget(){
  const sessions=getPracticeSessions(),total=sessions.reduce((sum,s)=>sum+Number(s.duration),0),minutes=Math.round(total/60),recent=sessions.slice(-3).reverse();
  const metrics='<div class="practice-metrics"><div class="practice-metric"><b>'+sessions.length+'</b><span>Séances réalisées</span></div><div class="practice-metric"><b>'+minutes+' min</b><span>Temps total au piano</span></div></div>';
  const recentHtml=recent.length?'<div class="practice-recent"><strong>Dernières séances</strong><br>'+recent.map(s=>esc(s.songTitle||'Séance libre')+' · '+formatPracticeTime(s.duration)).join('<br>')+'</div>':'<p class="practice-note">Tes séances apparaîtront ici au fur et à mesure.</p>';
- if(mode==='activity'){
-  box.innerHTML='<div class="practice-top"><h3>📊 Mon activité piano</h3><span class="practice-tag">SUIVI</span></div>'+metrics+recentHtml+'<p class="practice-note">Le suivi est enregistré uniquement sur cet appareil.</p>';
-  return;
- }
  const options='<option value="">Séance libre</option>'+songs.map(s=>'<option value="'+Number(s.id)+'">'+esc(s.title)+'</option>').join('');
  box.innerHTML='<div class="practice-top"><h3>🎯 Mode entraînement</h3><span class="practice-tag">À TON RYTHME</span></div><label for="practiceSongSelect">Morceau travaillé</label><select id="practiceSongSelect">'+options+'</select><div class="practice-clock" id="practiceClock">00:00</div><div class="practice-caption" id="practiceCaption">Prêt quand tu l’es.</div><div class="practice-actions"><button class="primary" id="practiceStartBtn" type="button" onclick="startTraining()">▶ Commencer</button><button class="secondary" id="practiceStopBtn" type="button" onclick="finishTraining()" disabled>■ Terminer</button></div>'+metrics+recentHtml+'<p class="practice-note">Lance une séance quand tu commences à jouer, puis termine-la pour enregistrer ton temps.</p>';
  if(practiceStartedAt)updatePracticeClock();
