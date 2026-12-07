@@ -11,6 +11,7 @@
 header{padding:24px 18px 14px;position:sticky;top:0;background:#101015ed;backdrop-filter:blur(16px);z-index:3;border-bottom:1px solid var(--line)}
 h1{font-size:27px;margin:0 0 4px;letter-spacing:-.7px}.sub{color:var(--muted);font-size:13px}
 main{max-width:760px;margin:auto;padding:16px 15px 100px}
+main:has(#piano.active){max-width:1180px}
 .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0 16px}
 .stat{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 6px;text-align:center}.stat b{display:block;font-size:19px}.stat span{font-size:11px;color:var(--muted)}
 .search{width:100%;background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:13px;padding:14px;font-size:16px;outline:none}
@@ -82,7 +83,7 @@ h2{font-size:27px;letter-spacing:-.8px;margin:7px 0 5px}.muted{color:var(--muted
 .octave-label{font-size:12px;color:var(--muted);min-width:76px;text-align:center}
 .piano-shell{padding:22px;border:1px solid var(--line);border-radius:24px;background:linear-gradient(160deg,#211b2e,#17141f);overflow:hidden;box-shadow:0 18px 45px #0003}
 .piano-scroll{overflow-x:auto;overscroll-behavior-x:contain;padding-bottom:7px;scrollbar-color:#62527c #211b2e}
-.keyboard{height:360px;width:100%;min-width:100%;display:flex;position:relative;user-select:none;touch-action:pan-y}
+.keyboard{height:440px;width:100%;min-width:100%;display:flex;position:relative;user-select:none;touch-action:pan-y}
 .piano-key.white{height:100%;flex:1;background:linear-gradient(180deg,#fff 0%,#eeeaf5 80%,#d4cddd 100%);border:1px solid #bcb4c8;border-radius:0 0 7px 7px;position:relative;z-index:1;box-shadow:0 4px 0 #aaa1b5}
 .piano-key.white.pressed{background:linear-gradient(180deg,#d9ceff,#a991ed);transform:translateY(2px);box-shadow:0 2px 0 #7660ad}
 .piano-key.black{position:absolute;top:0;height:62%;transform:translateX(-50%);z-index:2;border:1px solid #08070c;border-radius:0 0 6px 6px;background:linear-gradient(90deg,#17131f,#383044 55%,#17131f);box-shadow:0 5px 7px #0008}
@@ -94,7 +95,7 @@ h2{font-size:27px;letter-spacing:-.8px;margin:7px 0 5px}.muted{color:var(--muted
 .piano-actions{display:flex;gap:8px;margin-top:13px}
 .piano-actions button{flex:1}
 .piano-hint{font-size:11px;color:var(--muted);line-height:1.5;margin:12px 2px 0}
-@media(max-width:650px){.app:has(#piano.active) main{padding-left:12px;padding-right:12px}.piano-shell{padding:12px}.keyboard{height:270px}.piano-toolbar{align-items:flex-start;flex-direction:column}.octave-controls{flex-wrap:wrap}.instrument-selector{width:100%}.instrument-btn{flex:1;padding:10px 8px}}
+@media(max-width:650px){.app:has(#piano.active) main{padding-left:12px;padding-right:12px}.piano-shell{padding:12px}.keyboard{height:340px}.piano-toolbar{align-items:flex-start;flex-direction:column}.octave-controls{flex-wrap:wrap}.instrument-selector{width:100%}.instrument-btn{flex:1;padding:10px 8px}}
 
 .profile-card{padding:20px;border:1px solid var(--line);background:var(--panel);border-radius:19px;margin-top:16px}.profile-row{display:flex;justify-content:space-between;padding:13px 0;border-bottom:1px solid var(--line);font-size:13px}.profile-row:last-child{border:0}
 nav{position:fixed;bottom:0;left:0;right:0;z-index:5;background:#15121df0;backdrop-filter:blur(20px);border-top:1px solid var(--line);padding:9px 8px calc(9px + env(safe-area-inset-bottom));display:flex;justify-content:center}
