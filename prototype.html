@@ -32,6 +32,28 @@ h2{font-size:27px;letter-spacing:-.8px;margin:7px 0 5px}.muted{color:var(--muted
 .settings{display:flex;justify-content:center;gap:10px;align-items:center;margin:10px 0 18px;color:var(--muted);font-size:13px}.settings select{background:var(--panel2);color:var(--text);border:1px solid var(--line);padding:8px 10px;border-radius:10px}
 .start{width:100%;border:0;border-radius:15px;background:var(--accent);color:#171222;padding:15px;font-weight:800;font-size:15px}
 .piano-placeholder{padding:25px 17px;border:1px dashed #514563;border-radius:20px;background:#1a1724;text-align:center;margin-top:18px}.piano-placeholder .keys{display:flex;justify-content:center;gap:3px;margin:20px auto 0;height:100px;max-width:400px}.whitekey{background:#eee9f8;border-radius:0 0 7px 7px;flex:1}.blackkey{background:#292334;height:60px;width:8%;margin:0 -4%;z-index:1;border-radius:0 0 5px 5px}
+
+/* Piano studio */
+.piano-toolbar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:17px 0 12px}
+.octave-controls{display:flex;align-items:center;gap:8px}
+.octave-controls button,.piano-action{border:1px solid var(--line);background:var(--panel2);color:var(--text);border-radius:11px;padding:9px 12px}
+.octave-label{font-size:12px;color:var(--muted);min-width:76px;text-align:center}
+.piano-shell{padding:15px;border:1px solid var(--line);border-radius:20px;background:linear-gradient(160deg,#211b2e,#17141f);overflow:hidden}
+.piano-scroll{overflow-x:auto;overscroll-behavior-x:contain;padding-bottom:7px;scrollbar-color:#62527c #211b2e}
+.keyboard{height:210px;min-width:720px;display:flex;position:relative;user-select:none;touch-action:pan-x}
+.piano-key.white{height:100%;flex:1;background:linear-gradient(180deg,#fff 0%,#eeeaf5 80%,#d4cddd 100%);border:1px solid #bcb4c8;border-radius:0 0 7px 7px;position:relative;z-index:1;box-shadow:0 4px 0 #aaa1b5}
+.piano-key.white.pressed{background:linear-gradient(180deg,#d9ceff,#a991ed);transform:translateY(2px);box-shadow:0 2px 0 #7660ad}
+.piano-key.black{position:absolute;top:0;height:62%;width:4.15%;transform:translateX(-50%);z-index:2;border:1px solid #08070c;border-radius:0 0 6px 6px;background:linear-gradient(90deg,#17131f,#383044 55%,#17131f);box-shadow:0 5px 7px #0008}
+.piano-key.black.pressed{background:linear-gradient(90deg,#7559b7,#b9a2ff,#7559b7);transform:translate(-50%,2px);box-shadow:0 2px 4px #0008}
+.key-name{position:absolute;bottom:8px;left:0;right:0;text-align:center;font-size:10px;color:#625b6e;pointer-events:none}
+.piano-key.black .key-name{color:#d8cafa;bottom:5px;font-size:9px}
+.piano-status{display:flex;justify-content:space-between;gap:10px;align-items:center;margin-top:12px;color:var(--muted);font-size:12px}
+.piano-status strong{color:var(--accent);font-size:13px}
+.piano-actions{display:flex;gap:8px;margin-top:13px}
+.piano-actions button{flex:1}
+.piano-hint{font-size:11px;color:var(--muted);line-height:1.5;margin:12px 2px 0}
+@media(max-width:420px){.piano-shell{padding:10px}.keyboard{height:190px}.piano-toolbar{align-items:flex-start;flex-direction:column}}
+
 .profile-card{padding:20px;border:1px solid var(--line);background:var(--panel);border-radius:19px;margin-top:16px}.profile-row{display:flex;justify-content:space-between;padding:13px 0;border-bottom:1px solid var(--line);font-size:13px}.profile-row:last-child{border:0}
 nav{position:fixed;bottom:0;left:0;right:0;z-index:5;background:#15121df0;backdrop-filter:blur(20px);border-top:1px solid var(--line);padding:9px 8px calc(9px + env(safe-area-inset-bottom));display:flex;justify-content:center}
 .nav-inner{width:min(100%,650px);display:grid;grid-template-columns:repeat(5,1fr);gap:3px}.nav-btn{border:0;background:transparent;color:#8f879e;border-radius:13px;padding:7px 2px 5px;font-size:10px;display:flex;flex-direction:column;align-items:center;gap:4px;transition:color .2s,background .2s}.nav-btn .nav-ico{font-size:20px}.nav-btn.active{color:var(--accent);background:#302641}
@@ -52,7 +74,7 @@ nav{position:fixed;bottom:0;left:0;right:0;z-index:5;background:#15121df0;backdr
 <div class="quick"><button onclick="go('metronome')"><span class="ico">⏱️</span><strong>Métronome</strong><small>Garder le tempo</small></button><button onclick="go('piano')"><span class="ico">🎹</span><strong>Piano virtuel</strong><small>Bientôt disponible</small></button></div>
 </section>
 <section class="view" id="songs"><div class="eyebrow">Ta bibliothèque</div><h2>Mes morceaux</h2><p class="muted">Tous tes chants, réunis au même endroit.</p><input class="search" placeholder="⌕ Rechercher un morceau…" oninput="filterSongs(this.value)"><div id="songList"></div></section>
-<section class="view" id="piano"><div class="eyebrow">PianoBook Studio</div><h2>Ton piano virtuel</h2><p class="muted">Un espace dédié pour jouer, explorer et travailler tes mélodies.</p><div class="piano-placeholder"><div style="font-size:38px">🎹</div><h3>Le piano arrive bientôt</h3><p class="muted">Nous préparons un clavier tactile avec plusieurs octaves, des accords et un son de piano plus réaliste.</p><div class="keys"><div class="whitekey"></div><div class="blackkey"></div><div class="whitekey"></div><div class="blackkey"></div><div class="whitekey"></div><div class="whitekey"></div><div class="blackkey"></div><div class="whitekey"></div><div class="blackkey"></div><div class="whitekey"></div><div class="blackkey"></div><div class="whitekey"></div></div></div></section>
+<section class="view" id="piano"><div class="eyebrow">PianoBook Studio</div><h2>Ton piano virtuel</h2><p class="muted">Joue directement depuis ton appareil et explore les notes à ton rythme.</p><div class="piano-toolbar"><div class="octave-controls"><button onclick="shiftOctave(-1)" aria-label="Octave précédente">−</button><span class="octave-label" id="octaveLabel">Do 3 — Do 5</span><button onclick="shiftOctave(1)" aria-label="Octave suivante">+</button></div><button class="piano-action" onclick="toggleSustain()" id="sustainBtn" aria-pressed="false">Sustain : OFF</button></div><div class="piano-shell"><div class="piano-scroll"><div class="keyboard" id="keyboard" aria-label="Clavier de piano interactif"></div></div><div class="piano-status"><span>Note jouée</span><strong id="noteDisplay">—</strong></div><div class="piano-actions"><button class="piano-action" onclick="playTestChord()">Tester un accord</button><button class="piano-action" onclick="stopAllNotes()">Tout arrêter</button></div></div><p class="piano-hint">Maintiens les touches pour prolonger les notes. Le clavier défile horizontalement sur mobile. Tu peux aussi utiliser les touches A à K de ton clavier d’ordinateur.</p></section>
 <section class="view" id="tools"><div class="eyebrow">Boîte à outils</div><h2>Outils du pianiste</h2><p class="muted">Les essentiels pour accompagner ta pratique.</p><div class="tool-grid"><button class="tool-card" onclick="go('metronome')"><span class="ico">⏱️</span><strong>Métronome</strong><small>Régler ton tempo</small></button><button class="tool-card" onclick="toast('La transposition arrive dans une prochaine version.')"><span class="ico">🎼</span><strong>Transposition</strong><small>Changer de tonalité</small></button><button class="tool-card" onclick="toast('Accordeur : fonctionnalité à venir.')"><span class="ico">🎯</span><strong>Accordeur</strong><small>Vérifier une note</small></button><button class="tool-card" onclick="toast('D’autres outils arriveront bientôt.')"><span class="ico">✨</span><strong>À découvrir</strong><small>De nouveaux outils</small></button></div></section>
 <section class="view" id="metronome"><div class="eyebrow">Outil de pratique</div><h2>Métronome</h2><p class="muted">Trouve ton tempo et garde un rythme régulier.</p><div class="metronome"><div class="beat-row" id="beats"><i class="beat on"></i><i class="beat"></i><i class="beat"></i><i class="beat"></i></div><div class="bpm" id="bpm">80</div><div class="bpm-label">BATTEMENTS / MIN</div><div class="tempo-row"><button class="round" onclick="changeTempo(-1)" aria-label="Diminuer">−</button><button class="round" onclick="changeTempo(1)" aria-label="Augmenter">+</button></div><input class="tempo-range" id="tempo" type="range" min="40" max="220" value="80" oninput="setTempo(this.value)"><div class="settings">Mesure <select id="meter" onchange="setMeter(this.value)"><option value="2">2/4</option><option value="3">3/4</option><option value="4" selected>4/4</option><option value="6">6/8</option></select></div><button class="start" id="toggle" onclick="toggleMetro()">DÉMARRER</button></div><p class="muted" style="font-size:12px;text-align:center;margin-top:13px">Astuce : commence lentement, puis augmente progressivement le tempo.</p></section>
 <section class="view" id="profile"><div class="eyebrow">Espace personnel</div><h2>Mon profil</h2><p class="muted">Tes préférences et ton évolution musicale.</p><div class="profile-card"><div class="profile-row"><span>Thème</span><strong>Dark violet</strong></div><div class="profile-row"><span>Version</span><strong>Prototype 2.0</strong></div><div class="profile-row"><span>Synchronisation</span><strong>À venir</strong></div><div class="profile-row"><span>Statistiques avancées</span><strong>À venir</strong></div></div></section>
@@ -65,6 +87,47 @@ const demoSongs=[["Esprit de Dieu règne","❤️","Paroles · Mélodie"],["Mél
 function renderSongs(list=demoSongs){document.getElementById('songList').innerHTML=list.map(s=>'<article class="song"><span class="heart">'+s[1]+'</span><div><strong>'+s[0]+'</strong><small>'+s[2]+'</small></div></article>').join('')||'<p class="muted">Aucun morceau trouvé.</p>'}
 function filterSongs(q){renderSongs(demoSongs.filter(s=>s[0].toLowerCase().includes(q.toLowerCase())))}
 renderSongs();
+
+/* Piano virtuel jouable */
+let baseOctave=3,sustain=false,pianoAudio=null;
+const activeVoices=new Map(),pointerNotes=new Map();
+const blackSemitones=[1,3,6,8,10];
+const computerMap={a:0,w:1,s:2,e:3,d:4,f:5,t:6,g:7,y:8,h:9,u:10,j:11,k:12};
+function renderKeyboard(){
+ const board=document.getElementById('keyboard');if(!board)return;
+ board.innerHTML='';const startMidi=(baseOctave+1)*12;
+ let whiteCount=0;const whitePositions=[];
+ for(let i=0;i<24;i++){const semi=i%12;if(!blackSemitones.includes(semi)){whitePositions.push({midi:startMidi+i,index:whiteCount});whiteCount++}}
+ whitePositions.forEach(({midi,index})=>{const key=document.createElement('div');key.className='piano-key white';key.dataset.midi=midi;key.setAttribute('role','button');key.setAttribute('aria-label',midiName(midi));if(midi%12===0)key.innerHTML='<span class="key-name">'+midiName(midi)+'</span>';board.appendChild(key)});
+ let whitesBefore=0;
+ for(let i=0;i<24;i++){const semi=i%12;if(blackSemitones.includes(semi)){const key=document.createElement('div');key.className='piano-key black';key.dataset.midi=startMidi+i;key.setAttribute('role','button');key.setAttribute('aria-label',midiName(startMidi+i));key.style.left=((whitesBefore/14)*100)+'%';board.appendChild(key)}else{whitesBefore++}}
+ document.getElementById('octaveLabel').textContent='Do '+baseOctave+' — Do '+(baseOctave+2);
+}
+function midiName(midi){const names=['Do','Do♯','Ré','Ré♯','Mi','Fa','Fa♯','Sol','Sol♯','La','La♯','Si'];return names[midi%12]+' '+(Math.floor(midi/12)-1)}
+function shiftOctave(delta){baseOctave=Math.max(1,Math.min(6,baseOctave+delta));renderKeyboard()}
+function getPianoAudio(){const Ctx=window.AudioContext||window.webkitAudioContext;if(!Ctx){toast('Audio non pris en charge sur ce navigateur.');return null}if(!pianoAudio)pianoAudio=new Ctx();if(pianoAudio.state==='suspended')pianoAudio.resume();return pianoAudio}
+function playNote(midi){
+ const ctx=getPianoAudio();if(!ctx)return;if(activeVoices.has(midi))return;
+ const fundamental=440*Math.pow(2,(midi-69)/12),master=ctx.createGain(),filter=ctx.createBiquadFilter();
+ filter.type='lowpass';filter.frequency.value=4200;master.gain.setValueAtTime(.0001,ctx.currentTime);master.gain.exponentialRampToValueAtTime(.18,ctx.currentTime+.012);master.connect(filter);filter.connect(ctx.destination);
+ const oscillators=[];
+ [[1,1],[2,.22],[3,.08]].forEach(([multiple,level])=>{const osc=ctx.createOscillator(),gain=ctx.createGain();osc.type=multiple===1?'triangle':'sine';osc.frequency.value=fundamental*multiple;gain.gain.value=level;osc.connect(gain);gain.connect(master);osc.start();oscillators.push(osc)});
+ activeVoices.set(midi,{master,oscillators,ctx});
+ document.querySelectorAll('.piano-key').forEach(k=>{if(Number(k.dataset.midi)===midi)k.classList.add('pressed')});
+ document.getElementById('noteDisplay').textContent=midiName(midi);
+}
+function releaseNote(midi){const voice=activeVoices.get(midi);if(!voice)return;if(sustain)return;const now=voice.ctx.currentTime;voice.master.gain.cancelScheduledValues(now);voice.master.gain.setTargetAtTime(.0001,now,.12);voice.oscillators.forEach(o=>o.stop(now+.55));activeVoices.delete(midi);document.querySelectorAll('.piano-key').forEach(k=>{if(Number(k.dataset.midi)===midi)k.classList.remove('pressed')})}
+function stopAllNotes(){const was=sustain;sustain=false;[...activeVoices.keys()].forEach(m=>releaseNote(m));sustain=was;document.querySelectorAll('.piano-key').forEach(k=>k.classList.remove('pressed'))}
+function toggleSustain(){sustain=!sustain;const b=document.getElementById('sustainBtn');b.textContent='Sustain : '+(sustain?'ON':'OFF');b.setAttribute('aria-pressed',String(sustain));if(!sustain){[...activeVoices.keys()].forEach(m=>releaseNote(m))}}
+function playTestChord(){[0,4,7].forEach((n,i)=>setTimeout(()=>{playNote((baseOctave+1)*12+n);setTimeout(()=>releaseNote((baseOctave+1)*12+n),650)},i*35))}
+const keyboardEl=document.getElementById('keyboard');
+keyboardEl.addEventListener('pointerdown',e=>{const key=e.target.closest('.piano-key');if(!key)return;e.preventDefault();const midi=Number(key.dataset.midi);pointerNotes.set(e.pointerId,midi);key.setPointerCapture(e.pointerId);playNote(midi)});
+function endPointer(e){const midi=pointerNotes.get(e.pointerId);if(midi===undefined)return;pointerNotes.delete(e.pointerId);releaseNote(midi)}
+keyboardEl.addEventListener('pointerup',endPointer);keyboardEl.addEventListener('pointercancel',endPointer);keyboardEl.addEventListener('lostpointercapture',endPointer);
+window.addEventListener('keydown',e=>{if(e.repeat||e.target.matches('input,textarea,select'))return;const n=computerMap[e.key.toLowerCase()];if(n!==undefined){e.preventDefault();playNote((baseOctave+1)*12+n)}});
+window.addEventListener('keyup',e=>{const n=computerMap[e.key.toLowerCase()];if(n!==undefined)releaseNote((baseOctave+1)*12+n)});
+renderKeyboard();
+
 function go(id){document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id===id));document.querySelectorAll('.nav-btn').forEach(b=>b.classList.toggle('active',b.dataset.view===id||id==='metronome'&&b.dataset.view==='tools'));window.scrollTo({top:0,behavior:'smooth'});if(id==='metronome')document.getElementById('beats').innerHTML=Array.from({length:meter},(_,i)=>'<i class="beat '+(i===0?'on':'')+'"></i>').join('')}
 function toast(msg){const el=document.getElementById('toast');el.textContent=msg;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),2100)}
 let tempo=80,meter=4,running=false,timer=null,audio=null,beatIndex=0;
