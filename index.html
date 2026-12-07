@@ -114,6 +114,43 @@ nav{position:fixed;bottom:0;left:0;right:0;z-index:5;background:#15121df0;backdr
 .fab{position:static;display:block;margin:16px 0 0;width:100%;box-shadow:none}
 @media(max-width:420px){#catalogueView .stats{grid-template-columns:repeat(2,1fr)}}
 .topnav{display:none}
+
+/* Bibliothèque — cartes interactives et animations */
+#songs>h2{font-size:30px;margin-top:8px}
+#songs>.muted{max-width:520px}
+#catalogueView{margin-top:20px}
+#catalogueView .stats{gap:10px;margin:0 0 17px}
+#catalogueView .stat{position:relative;overflow:hidden;padding:15px 11px;border-radius:17px;background:linear-gradient(145deg,#211b2e,#191621);border-color:#3b304d;box-shadow:0 8px 22px #00000018;transition:transform .25s,border-color .25s}
+#catalogueView .stat:after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 25%,#ffffff08 48%,transparent 70%);transform:translateX(-110%);animation:statShine 7s ease-in-out infinite}
+#catalogueView .stat:nth-child(2):after{animation-delay:1.2s}#catalogueView .stat:nth-child(3):after{animation-delay:2.4s}#catalogueView .stat:nth-child(4):after{animation-delay:3.6s}
+@keyframes statShine{0%,65%,100%{transform:translateX(-110%)}82%{transform:translateX(110%)}}
+#catalogueView .search{margin:4px 0 8px;padding:15px 17px;border-radius:16px;background:#1a1724;transition:border-color .2s,box-shadow .2s}
+#catalogueView .search:focus{border-color:#9074d0;box-shadow:0 0 0 3px #b9a2ff18}
+#catalogueView .filters{padding:10px 0 16px;scrollbar-width:none}
+#catalogueView .filter{padding:9px 14px;border-radius:999px;background:#1c1826;border-color:#393047;transition:transform .2s,background .2s,border-color .2s}
+#catalogueView .filter:active{transform:scale(.94)}
+#catalogueView .filter.active{background:linear-gradient(135deg,#59447d,#382c50);border-color:#9479d2;box-shadow:0 5px 16px #8b6bd522}
+#list{display:grid;grid-template-columns:1fr;gap:10px}
+#list .song-card{position:relative;isolation:isolate;overflow:hidden;min-width:0;margin:0;padding:14px 15px;border-radius:19px;border:1px solid #393047;background:linear-gradient(115deg,#211b2d,#191621 72%);align-items:center;cursor:pointer;outline:none;animation:cardRise .42s both;animation-delay:calc(min(var(--card-index),12)*35ms);transition:transform .24s cubic-bezier(.2,.8,.2,1),border-color .24s,box-shadow .24s,background .24s}
+#list .song-card:before{content:"";position:absolute;z-index:-1;inset:0;background:radial-gradient(circle at 0 50%,#b9a2ff12,transparent 58%);opacity:.7;transition:opacity .25s}
+#list .song-card:hover,#list .song-card:focus-visible{transform:translateY(-3px);border-color:#8068ae;box-shadow:0 12px 28px #0004,0 0 0 1px #b9a2ff22}
+#list .song-card:active{transform:scale(.985)}
+@keyframes cardRise{from{opacity:0;transform:translateY(12px) scale(.99)}to{opacity:1;transform:translateY(0) scale(1)}}
+.song-art{width:48px;height:48px;flex:0 0 48px;display:grid;place-items:center;position:relative;border:1px solid #594873;border-radius:15px;background:linear-gradient(145deg,#3b2e50,#251e32);font-size:23px;box-shadow:inset 0 1px #ffffff12;transition:transform .25s}
+.song-art span{position:absolute;right:4px;bottom:1px;color:#d9caff;font-size:10px;opacity:.65}
+.song-card:hover .song-art{transform:rotate(-5deg) scale(1.06)}
+#list .songbody{flex:1;min-width:0}
+#list .songtitle{font-size:14px;font-weight:750;line-height:1.4}
+#list .meta{font-size:11px;margin-top:5px}
+#list .chord{font-size:11px;max-height:36px;overflow:hidden;opacity:.9}
+.song-open-hint{display:flex;align-items:center;gap:5px;margin-top:8px;color:#b9a2ff;font-size:10px;font-weight:700;letter-spacing:.2px;opacity:.82}
+.song-open-hint span{font-size:13px;transition:transform .2s}.song-card:hover .song-open-hint span{transform:translate(3px,-2px)}
+.song-chevron{color:#8f7ab5;font-size:25px;line-height:1;transition:transform .2s,color .2s}.song-card:hover .song-chevron,.home-song-card:hover .song-chevron{transform:translateX(3px);color:#d5c5ff}
+#list .empty{display:flex;flex-direction:column;align-items:center;gap:8px;padding:35px 15px;border:1px dashed #514563;border-radius:18px;background:#1a172455}
+#list .empty span{font-size:30px;color:#b9a2ff}#list .empty strong{color:var(--text);font-size:14px}#list .empty small{font-size:12px}
+.home-song-card{cursor:pointer;transition:transform .22s,border-color .22s,background .22s}.home-song-card:hover{transform:translateX(3px);border-color:#76609b}.home-song-card:focus-visible{outline:2px solid #b9a2ff;outline-offset:3px}
+@media(min-width:580px){#list{grid-template-columns:repeat(2,minmax(0,1fr))}#list .song-card{min-height:112px}}
+@media(prefers-reduced-motion:reduce){#list .song-card,#catalogueView .stat,#catalogueView .stat:after{animation:none!important;transition:none!important}}
 </style></head>
 <body>
 <div class="app">
@@ -229,8 +266,8 @@ function save(){
  document.querySelectorAll("[data-filter]").forEach(b=>b.onclick=()=>{active=b.dataset.filter;render()});
  const q=$("search").value.trim().toLocaleLowerCase("fr");
  const shown=songs.filter(s=>(active==="all"||s.status===active)&&(`${s.title} ${s.chords} ${s.notes}`).toLocaleLowerCase("fr").includes(q));
- $("list").innerHTML=shown.length?shown.map(s=>`<article class="song"><div class="emoji">${statusInfo[s.status]?.emoji||"💙"}</div><div class="songbody"><div class="songtitle">${esc(s.title)}</div><div class="meta">${[s.parts.includes("P")?"Paroles":"",s.parts.includes("M")?"Mélodie":"",statusInfo[s.status]?.label].filter(Boolean).join(" · ")||"À compléter"}</div>${s.chords?`<div class="chord">${esc(s.chords)}</div>`:""}</div><button class="open" data-edit="${s.id}">Ouvrir</button></article>`).join(""):'<div class="empty">Aucun chant trouvé.</div>';
- document.querySelectorAll("[data-edit]").forEach(b=>b.onclick=()=>edit(Number(b.dataset.edit)));
+ $("list").innerHTML=shown.length?shown.map((s,index)=>`<article class="song song-card" role="button" tabindex="0" aria-label="Ouvrir le chant ${esc(s.title)}" data-edit="${s.id}" style="--card-index:${index}"><div class="song-art">${statusInfo[s.status]?.emoji||"💙"}<span>♫</span></div><div class="songbody"><div class="songtitle">${esc(s.title)}</div><div class="meta">${[s.parts.includes("P")?"Paroles":"",s.parts.includes("M")?"Mélodie":"",statusInfo[s.status]?.label].filter(Boolean).join(" · ")||"À compléter"}</div>${s.chords?`<div class="chord">${esc(s.chords)}</div>`:""}<div class="song-open-hint">Voir le chant <span>↗</span></div></div><div class="song-chevron">›</div></article>`).join(""):'<div class="empty"><span>♫</span><strong>Aucun chant trouvé</strong><small>Essaie une autre recherche ou ajoute un nouveau chant.</small></div>';
+ document.querySelectorAll("#list .song-card").forEach(card=>{const open=()=>edit(Number(card.dataset.edit));card.addEventListener("click",open);card.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();open()}})});
 }
 function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 let audioDbPromise;
@@ -655,7 +692,7 @@ function renderHome(){
  const stats=document.getElementById('homeStats');
  if(stats)stats.innerHTML='<div class="stat"><b>'+songs.length+'</b><span>Morceaux</span></div><div class="stat"><b>'+counts.mastered+'</b><span>Maîtrisés</span></div><div class="stat"><b>'+(counts.learning+counts.learned)+'</b><span>En progression</span></div>';
  const recent=document.getElementById('homeRecent');
- if(recent)recent.innerHTML=songs.slice(0,3).map(s=>'<article class="song"><span class="heart">'+(statusInfo[s.status]?.emoji||'💙')+'</span><div style="flex:1;min-width:0"><strong>'+esc(s.title)+'</strong><small>'+esc(statusInfo[s.status]?.label||'')+'</small></div><button class="open" onclick="edit('+Number(s.id)+')">Ouvrir</button></article>').join('')||'<p class="muted">Ajoute ton premier morceau pour commencer.</p>';
+ if(recent)recent.innerHTML=songs.slice(0,3).map(s=>'<article class="song home-song-card" role="button" tabindex="0" onclick="edit('+Number(s.id)+')" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();edit('+Number(s.id)+')}"><span class="heart">'+(statusInfo[s.status]?.emoji||'💙')+'</span><div style="flex:1;min-width:0"><strong>'+esc(s.title)+'</strong><small>'+esc(statusInfo[s.status]?.label||'')+'</small></div><span class="song-chevron">›</span></article>').join('')||'<p class="muted">Ajoute ton premier morceau pour commencer.</p>';
 }
 /* Piano virtuel jouable */
 let baseOctave=3,visibleOctaves=2,sustain=false,pianoAudio=null,pianoMasterBus=null,currentInstrument='piano',pianoTransposeOffset=0;
