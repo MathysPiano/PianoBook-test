@@ -1,4 +1,4 @@
-const CACHE_NAME = "pianobook-v31";
+const CACHE_NAME = "pianobook-v32";
 const APP_FILES = ["./", "./index.html", "./manifest.json", "./icon.svg"];
 
 self.addEventListener("install", event => {
