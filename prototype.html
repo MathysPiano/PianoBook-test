@@ -181,7 +181,8 @@ function playNote(midi,velocity=.72){
   filter.type='lowpass';filter.frequency.value=cutoff;output.gain.setValueAtTime(.0001,now);output.gain.exponentialRampToValueAtTime(peak,now+attack);
  }
  panner.pan.value=currentInstrument==='piano'?Math.max(-.24,Math.min(.24,(soundedMidi-60)/150)):0;
- filter.connect(panner);panner.connect(output===filter? pianoMasterBus:output);if(currentInstrument==='piano')output.connect(pianoMasterBus);else output.connect(filter);
+ if(currentInstrument==='piano'){filter.connect(panner);panner.connect(output);output.connect(pianoMasterBus)}
+ else{output.connect(filter);filter.connect(panner);panner.connect(pianoMasterBus)}
  activeVoices.set(midi,{master:output,oscillators,partialGains,ctx,release});
  document.querySelectorAll('.piano-key').forEach(k=>{if(Number(k.dataset.midi)===midi)k.classList.add('pressed')});
  document.getElementById('noteDisplay').textContent=midiName(soundedMidi)+(pianoTransposeOffset?' (transposé)':'');
