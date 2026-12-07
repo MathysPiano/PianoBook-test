@@ -146,7 +146,8 @@ function setInstrument(name){
  document.getElementById('noteDisplay').textContent='Son : '+labels[name];
 }
 function playNote(midi,velocity=.72){
- const ctx=getPianoAudio();if(!ctx)return;\n if(activeVoices.has(midi)){if(!sustain)return;pedalHeldVoices.add(activeVoices.get(midi));activeVoices.delete(midi);}
+ const ctx=getPianoAudio();if(!ctx)return;
+ if(activeVoices.has(midi)){if(!sustain)return;pedalHeldVoices.add(activeVoices.get(midi));activeVoices.delete(midi);}
  const soundedMidi=midi+pianoTransposeOffset,fundamental=440*Math.pow(2,(soundedMidi-69)/12),now=ctx.currentTime;
  const output=ctx.createGain(),filter=ctx.createBiquadFilter(),panner=ctx.createStereoPanner(),oscillators=[],partialGains=[];
  let peak=.18,attack=.012,release=.12,cutoff=4200;
