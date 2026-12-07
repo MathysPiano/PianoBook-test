@@ -399,6 +399,7 @@ $("deleteAudioBtn").onclick=async()=>{
  try{await removeRecording(id);await refreshAudio(id)}catch(error){$("audioStatus").textContent="Suppression impossible."}
 };
 $("editor").addEventListener("close",()=>{render();renderHome()});
+$("editor").addEventListener("click",event=>{const rect=$("editor").getBoundingClientRect();const outside=event.clientX<rect.left||event.clientX>rect.right||event.clientY<rect.top||event.clientY>rect.bottom;if(outside)$("editor").close()});
 $("addBtn").onclick=()=>edit(null);$("cancel").onclick=()=>$("editor").close();$("search").addEventListener("input",render);
 $("songForm").onsubmit=e=>{
   e.preventDefault();
