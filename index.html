@@ -276,7 +276,7 @@ function save(){
  const q=$("search").value.trim().toLocaleLowerCase("fr");
  const shown=songs.filter(s=>(active==="all"||s.status===active)&&(`${s.title} ${s.chords} ${s.notes}`).toLocaleLowerCase("fr").includes(q));
  $("list").innerHTML=shown.length?shown.map((s,index)=>`<article class="song song-card" role="button" tabindex="0" aria-label="Ouvrir le chant ${esc(s.title)}" data-edit="${s.id}" style="--card-index:${index}"><div class="song-art">${statusInfo[s.status]?.emoji||"💙"}<span>♫</span></div><div class="songbody"><div class="songtitle">${esc(s.title)}</div><div class="meta">${[s.parts.includes("P")?"Paroles":"",s.parts.includes("M")?"Mélodie":"",statusInfo[s.status]?.label].filter(Boolean).join(" · ")||"À compléter"}</div>${s.chords?`<div class="chord">${esc(s.chords)}</div>`:""}<div class="song-open-hint">Voir le chant <span>↗</span></div></div><div class="song-chevron">›</div></article>`).join(""):'<div class="empty"><span>♫</span><strong>Aucun chant trouvé</strong><small>Essaie une autre recherche ou ajoute un nouveau chant.</small></div>';
- document.querySelectorAll("#list .song-card").forEach(card=>{let opening=false;const open=()=>{if(opening)return;opening=true;card.classList.add("is-opening");setTimeout(()=>edit(Number(card.dataset.edit)),170)};card.addEventListener("click",open);card.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();open()}})});
+ document.querySelectorAll("#list .song-card").forEach(card=>{let opening=false;const open=()=>{if(opening)return;opening=true;card.classList.add("is-opening");setTimeout(()=>card.classList.remove("is-opening"),240);setTimeout(()=>edit(Number(card.dataset.edit)),170)};card.addEventListener("click",open);card.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();open()}})});
 }
 function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 let audioDbPromise;
@@ -398,6 +398,7 @@ $("deleteAudioBtn").onclick=async()=>{
  if(!confirm("Supprimer l'enregistrement de ce chant ?"))return;
  try{await removeRecording(id);await refreshAudio(id)}catch(error){$("audioStatus").textContent="Suppression impossible."}
 };
+$("editor").addEventListener("close",()=>{render();renderHome()});
 $("addBtn").onclick=()=>edit(null);$("cancel").onclick=()=>$("editor").close();$("search").addEventListener("input",render);
 $("songForm").onsubmit=e=>{
   e.preventDefault();
