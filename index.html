@@ -278,7 +278,7 @@ const statusInfo={want:{emoji:"💙",label:"À apprendre"},learning:{emoji:"🧡
 let songs;
 try{
   const savedSongs=localStorage.getItem("pianobook_songs");
-  songs=savedSongs===null?initialSongs.map(s=>({...s,parts:[...s.parts]})):JSON.parse(savedSongs);
+  songs=savedSongs===null?[]:JSON.parse(savedSongs);
   if(!Array.isArray(songs))songs=[];
 }catch(e){songs=[]}
 let active="all";
